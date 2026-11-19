@@ -152,8 +152,26 @@ img,svg{max-width:100%}
 .pw-actions .btn{width:100%;justify-content:center;text-align:center}
 .pw-note{font-size:12px;color:var(--muted,#6b645a);margin:0}
 .pw-close{margin-top:12px}
-.pw-status{font-size:12px;color:var(--muted,#6b645a);margin:0 0 8px}
+.pw-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:14px 0 0}
+.pw-status{font-size:12.5px;color:var(--muted,#6b645a);margin:0}
 .pw-status strong{color:var(--ink,#1c1814)}
+.pw-paid-note{margin:12px 0 0;border-color:rgba(46,125,79,.32);background:rgba(46,125,79,.08);color:var(--ink,#1c1814)}
+.pw-restore-toggle{background:none;border:0;padding:0;font:inherit;font-size:12.5px;font-weight:600;color:var(--accent,#a03d28);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.pw-restore-toggle:hover{opacity:.82}
+.pw-restore-toggle:focus-visible{outline:2px solid var(--accent,#a03d28);outline-offset:2px}
+.pw-restore-wrap{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line,#e6e0d0)}
+.pw-restore-panel{margin:10px 0 0;padding:12px 14px;border:1px solid var(--line,#e6e0d0);background:rgba(20,18,16,.025)}
+.pw-restore-panel[hidden],.pw-restore-msg[hidden],.pw-paid-note[hidden]{display:none}
+.pw-restore-label{display:block;font-size:12.5px;font-weight:600;color:var(--ink,#1c1814);margin:0 0 6px}
+.pw-restore-row{display:flex;gap:8px;flex-wrap:wrap}
+.pw-restore-input{flex:1 1 200px;min-width:0;border:1.5px solid var(--line,#e6e0d0);background:#fff;padding:8px 10px;font-family:var(--mono,ui-monospace,'SF Mono',Menlo,Consolas,monospace);font-size:13px;color:var(--ink,#1c1814)}
+.pw-restore-input:focus{border-color:var(--accent,#a03d28);outline:none}
+.pw-restore-input:disabled,.pw-restore-row .btn:disabled{opacity:.55;cursor:not-allowed}
+.pw-restore-msg{margin:8px 0 0;font-size:13px;line-height:1.45}
+.pw-restore-msg.ok{color:var(--ok,#2e7d4f);font-weight:600}
+.pw-restore-msg.err{color:var(--warn,#b45309);font-weight:600}
+.pw-restore-msg.info{color:var(--muted,#6b645a)}
+.pw-restore-help{margin:8px 0 0;font-size:12px;color:var(--muted,#6b645a);line-height:1.45}
 
 </style>
 <link rel="stylesheet" href="/press.css">
@@ -259,8 +277,26 @@ img,svg{max-width:100%}
       </div>
     </div>
     <div class="note" id="zipNotice" hidden></div>
+    <div class="note pw-paid-note" id="pwPaidNotice" hidden role="status">
+      <strong>Purchase unlocked.</strong> Using another browser or device later? Email us your receipt and we'll send a restore code. (<a href="mailto:support@setdpi.com?subject=SetDPI%20Restore%20Code">support@setdpi.com</a>)
+    </div>
 
-    <p class="pw-status" id="pwStatus" hidden></p>
+    <div class="pw-meta" id="pwMeta">
+      <p class="pw-status" id="pwStatus" hidden></p>
+      <button type="button" class="pw-restore-toggle" id="restoreToggle" aria-expanded="false" aria-controls="restorePanel">Already bought? Restore your purchase</button>
+    </div>
+    <div class="pw-restore-panel" id="restorePanel" hidden>
+      <form class="pw-restore-form" id="restoreForm" novalidate>
+        <label class="pw-restore-label" for="restoreInput">Paste your restore code</label>
+        <div class="pw-restore-row">
+          <input type="text" class="pw-restore-input" id="restoreInput" placeholder="SETDPI1...." autocomplete="off" spellcheck="false">
+          <button type="submit" class="btn primary" id="restoreSubmit">Restore</button>
+        </div>
+      </form>
+      <p class="pw-restore-msg" id="restoreMsg" hidden role="status"></p>
+      <p class="pw-restore-help">No restore code yet? Email <a href="mailto:support@setdpi.com?subject=SetDPI%20Restore%20Code">support@setdpi.com</a> with your payment receipt and we'll reply with a restore code.</p>
+    </div>
+
     <div class="pw-backdrop" id="paywall" hidden role="dialog" aria-modal="true" aria-labelledby="pwTitle">
       <div class="pw-card">
         <h2 id="pwTitle">Unlock bulk download</h2>
@@ -271,6 +307,20 @@ img,svg{max-width:100%}
           <button type="button" class="btn" id="pwLifetime">Lifetime — $39.99</button>
         </div>
         <p class="pw-note">One-time checkout via Stripe. No monthly subscription. Cancel returns you here.</p>
+        <div class="pw-restore-wrap">
+          <button type="button" class="pw-restore-toggle" id="pwRestoreToggle" aria-expanded="false" aria-controls="pwRestorePanel">Already bought? Restore your purchase</button>
+          <div class="pw-restore-panel" id="pwRestorePanel" hidden>
+            <form class="pw-restore-form" id="pwRestoreForm" novalidate>
+              <label class="pw-restore-label" for="pwRestoreInput">Paste your restore code</label>
+              <div class="pw-restore-row">
+                <input type="text" class="pw-restore-input" id="pwRestoreInput" placeholder="SETDPI1...." autocomplete="off" spellcheck="false">
+                <button type="submit" class="btn primary" id="pwRestoreSubmit">Restore</button>
+              </div>
+            </form>
+            <p class="pw-restore-msg" id="pwRestoreMsg" hidden role="status"></p>
+            <p class="pw-restore-help">No restore code yet? Email <a href="mailto:support@setdpi.com?subject=SetDPI%20Restore%20Code">support@setdpi.com</a> with your payment receipt and we'll reply with a restore code.</p>
+          </div>
+        </div>
         <button type="button" class="btn ghost pw-close" id="pwClose">Not now</button>
       </div>
     </div>
@@ -346,6 +396,7 @@ img,svg{max-width:100%}
 <script src="/proof-drop.js"></script>
 
 <script src="/paywall-config.js"></script>
+<script src="/license-verify.js"></script>
 <script>
 (function(){
 "use strict";
@@ -361,6 +412,7 @@ var PW = (typeof SETDPI_PAYWALL !== 'undefined' && SETDPI_PAYWALL) ? SETDPI_PAYW
   PLACEHOLDER_LIFETIME_URL: 'PLACEHOLDER_LIFETIME_URL',
   DAY_PASS_URL: '', LIFETIME_URL: ''
 };
+var LIC = (typeof SETDPI_LICENSE !== 'undefined' && SETDPI_LICENSE) ? SETDPI_LICENSE : null;
 var FREE_LIMIT = PW.FREE_LIMIT || 5;
 var processDoneSent = false;
 
@@ -383,10 +435,12 @@ function readUnlock(){
   } catch (e) { return null; }
 }
 
-function writeUnlock(tier){
+function writeUnlock(tier, untilMs){
   var rec = { tier: tier, unlockedAt: Date.now() };
   if (tier === 'day') {
-    rec.until = Date.now() + (PW.DAY_PASS_HOURS || 24) * 3600 * 1000;
+    rec.until = (typeof untilMs === 'number' && isFinite(untilMs))
+      ? untilMs
+      : (Date.now() + (PW.DAY_PASS_HOURS || 24) * 3600 * 1000);
   } else {
     rec.until = null;
   }
@@ -412,7 +466,7 @@ function updateUnlockStatus(){
     el.innerHTML = 'Bulk zip unlocked: <strong>Lifetime</strong>.';
   } else {
     var left = Math.max(0, (rec.until || 0) - Date.now());
-    var hrs = Math.ceil(left / 3600000);
+    var hrs = Math.max(1, Math.ceil(left / 3600000));
     el.innerHTML = 'Bulk zip unlocked: <strong>Day Pass</strong> (~' + hrs + 'h left).';
   }
 }
@@ -420,6 +474,7 @@ function updateUnlockStatus(){
 function openPaywall(){
   var pw = $('paywall');
   if (!pw) return;
+  if ($('pwClose')) $('pwClose').textContent = 'Not now';
   pw.hidden = false;
   track('paywall_shown', { free_limit: FREE_LIMIT, file_count: files.length });
 }
@@ -427,6 +482,134 @@ function openPaywall(){
 function closePaywall(){
   var pw = $('paywall');
   if (pw) pw.hidden = true;
+}
+
+function isRestoreConfigured(){
+  return !!(LIC && typeof LIC.isConfigured === 'function' && LIC.isConfigured());
+}
+
+function setRestoreMessage(msgEl, kind, text){
+  if (!msgEl) return;
+  if (!text) {
+    msgEl.hidden = true;
+    msgEl.textContent = '';
+    msgEl.className = 'pw-restore-msg';
+    return;
+  }
+  msgEl.hidden = false;
+  msgEl.className = 'pw-restore-msg ' + kind;
+  msgEl.textContent = text;
+}
+
+function applyRestorePanelAvailability(inputEl, submitEl, msgEl){
+  var ready = isRestoreConfigured();
+  if (inputEl) inputEl.disabled = !ready;
+  if (submitEl) submitEl.disabled = !ready;
+  if (!ready) {
+    setRestoreMessage(
+      msgEl,
+      'info',
+      'Restore codes are temporarily unavailable here. Please email support@setdpi.com with your payment receipt and we will restore your purchase.'
+    );
+  }
+}
+
+function formatRestoreError(reason){
+  if (reason === 'not_configured') {
+    return {
+      kind: 'info',
+      text: 'Restore codes are temporarily unavailable here. Please email support@setdpi.com with your payment receipt and we will restore your purchase.'
+    };
+  }
+  if (reason === 'empty') {
+    return { kind: 'err', text: 'Please paste your restore code first.' };
+  }
+  if (reason === 'expired') {
+    return { kind: 'err', text: 'This Day Pass restore code has expired (valid for 24 hours from issue).' };
+  }
+  if (reason === 'crypto_unavailable') {
+    return { kind: 'err', text: 'Code verification requires HTTPS in this browser. Open setdpi.com over HTTPS or email support@setdpi.com.' };
+  }
+  return {
+    kind: 'err',
+    text: 'That restore code is invalid. Check for missing characters or email support@setdpi.com with your receipt.'
+  };
+}
+
+function verifyAndApplyRestore(rawCode, source){
+  var src = source || 'inline';
+  if (!LIC || typeof LIC.verifyLicense !== 'function') {
+    track('restore_result', { ok: false, reason: 'not_configured', source: src });
+    return Promise.resolve({ ok: false, reason: 'not_configured' });
+  }
+  return LIC.verifyLicense(rawCode, { dayPassHours: PW.DAY_PASS_HOURS || 24 }).then(function(res){
+    if (res && res.ok) {
+      writeUnlock(res.tier, res.expiresAt);
+      updateUnlockStatus();
+      if ($('dlZip')) $('dlZip').textContent = 'Download all as .zip';
+      track('restore_result', { ok: true, tier: res.tier, source: src });
+      return res;
+    }
+    var reason = (res && res.reason) ? res.reason : 'invalid';
+    track('restore_result', { ok: false, reason: reason, source: src });
+    return { ok: false, reason: reason };
+  });
+}
+
+function bindRestoreWidget(cfg){
+  var toggle = $(cfg.toggleId);
+  var panel = $(cfg.panelId);
+  var form = $(cfg.formId);
+  var inputEl = $(cfg.inputId);
+  var submitEl = $(cfg.submitId);
+  var msgEl = $(cfg.msgId);
+  if (!toggle || !panel || !form) return;
+
+  toggle.addEventListener('click', function(){
+    var willOpen = panel.hidden;
+    panel.hidden = !willOpen;
+    toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    if (willOpen) {
+      track('restore_open', { source: cfg.source });
+      if (isRestoreConfigured()) {
+        if (inputEl) { inputEl.disabled = false; inputEl.focus(); }
+        if (submitEl) submitEl.disabled = false;
+      } else {
+        applyRestorePanelAvailability(inputEl, submitEl, msgEl);
+      }
+    }
+  });
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (!isRestoreConfigured()) {
+      applyRestorePanelAvailability(inputEl, submitEl, msgEl);
+      return;
+    }
+    var code = inputEl ? inputEl.value : '';
+    track('restore_submit', { source: cfg.source });
+    if (submitEl) submitEl.disabled = true;
+    setRestoreMessage(msgEl, 'info', 'Checking restore code…');
+
+    verifyAndApplyRestore(code, cfg.source).then(function(res){
+      if (submitEl) submitEl.disabled = !isRestoreConfigured();
+      if (res.ok) {
+        if (inputEl) inputEl.value = '';
+        if (res.tier === 'lifetime') {
+          setRestoreMessage(msgEl, 'ok', 'Restored! Bulk zip download is now unlocked (Lifetime).');
+        } else {
+          var hrs = Math.max(1, Math.ceil(Math.max(0, (res.expiresAt || 0) - Date.now()) / 3600000));
+          setRestoreMessage(msgEl, 'ok', 'Restored! Bulk zip download is now unlocked (Day Pass, ~' + hrs + 'h left).');
+        }
+        if (cfg.source === 'paywall' && $('pwClose')) {
+          $('pwClose').textContent = 'Continue';
+        }
+      } else {
+        var info = formatRestoreError(res.reason);
+        setRestoreMessage(msgEl, info.kind, info.text);
+      }
+    });
+  });
 }
 
 function checkout(tier){
@@ -474,6 +657,8 @@ function handlePaidQuery(){
       if (tier !== 'day' && tier !== 'lifetime') tier = 'lifetime';
       writeUnlock(tier);
       track('purchase_success', { tier: tier });
+      var paidNotice = $('pwPaidNotice');
+      if (paidNotice) paidNotice.hidden = false;
       q.delete('paid'); q.delete('tier');
       var next = window.location.pathname + (q.toString() ? ('?' + q.toString()) : '') + window.location.hash;
       if (window.history && window.history.replaceState) {
@@ -924,6 +1109,24 @@ if($('pwClose')) $('pwClose').addEventListener('click', closePaywall);
 if($('paywall')) $('paywall').addEventListener('click', function(e){ if(e.target === $('paywall')) closePaywall(); });
 if($('pwDayPass')) $('pwDayPass').addEventListener('click', function(){ checkout('day'); });
 if($('pwLifetime')) $('pwLifetime').addEventListener('click', function(){ checkout('lifetime'); });
+bindRestoreWidget({
+  source: 'inline',
+  toggleId: 'restoreToggle',
+  panelId: 'restorePanel',
+  formId: 'restoreForm',
+  inputId: 'restoreInput',
+  submitId: 'restoreSubmit',
+  msgId: 'restoreMsg'
+});
+bindRestoreWidget({
+  source: 'paywall',
+  toggleId: 'pwRestoreToggle',
+  panelId: 'pwRestorePanel',
+  formId: 'pwRestoreForm',
+  inputId: 'pwRestoreInput',
+  submitId: 'pwRestoreSubmit',
+  msgId: 'pwRestoreMsg'
+});
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closePaywall(); });
 handlePaidQuery();
 updateUnlockStatus();
@@ -950,7 +1153,7 @@ $('sampleBtn').addEventListener('click', function(e){
   }, 'image/jpeg', 0.92);
 });
 /* test hook: byte-level API surface for automated verification */
-window.__setdpi = {readJpegDpi:readJpegDpi, writeJpegDpi:writeJpegDpi, readPngDpi:readPngDpi, writePngDpi:writePngDpi, isJpeg:isJpeg, isPng:isPng, zipStore:zipStore, outName:outName, crc32:crc32, isUnlocked:isUnlocked, readUnlock:readUnlock, writeUnlock:writeUnlock, openPaywall:openPaywall, FREE_LIMIT:FREE_LIMIT};
+window.__setdpi = {readJpegDpi:readJpegDpi, writeJpegDpi:writeJpegDpi, readPngDpi:readPngDpi, writePngDpi:writePngDpi, isJpeg:isJpeg, isPng:isPng, zipStore:zipStore, outName:outName, crc32:crc32, isUnlocked:isUnlocked, readUnlock:readUnlock, writeUnlock:writeUnlock, openPaywall:openPaywall, verifyAndApplyRestore:verifyAndApplyRestore, isRestoreConfigured:isRestoreConfigured, FREE_LIMIT:FREE_LIMIT};
 })();
 </script>
 </body>
