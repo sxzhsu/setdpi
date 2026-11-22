@@ -758,8 +758,16 @@ function rejectFile(f){
         'TIFF and BMP have their own pages, linked in the menu above.');
 }
 
+// How many files people bring to the home tool at once — answers "are there
+// many multi-file visitors on the single-file page?" (bulk-tool demand). Only a
+// count goes to analytics: never file names, sizes or bytes.
+function nBucket(n){ return n <= 1 ? '1' : n <= 4 ? '2-4' : n <= 9 ? '5-9' : '10+'; }
 function addFiles(list){
   var arr = Array.prototype.slice.call(list).slice(0, 50);
+  if (arr.length && typeof gtag === 'function') {
+    var total = files.length + arr.length;
+    gtag('event', 'home_files_added', {sample: arr.length === 1 && arr[0].name === 'sample-photo.jpg' ? 'yes' : 'no', n_files: arr.length, n_bucket: nBucket(arr.length), n_total: total, n_total_bucket: nBucket(total)});
+  }
   arr.forEach(function(f){
     f.arrayBuffer().then(function(buf){
       var u = new Uint8Array(buf);
@@ -829,6 +837,7 @@ function renderAll(){
   if (typeof setdpiMountPrintful === 'function') setdpiMountPrintful($('printful-slot'), files.length > 0);
 }
 $('dlAll').addEventListener('click', function(){
+  if (typeof gtag === 'function') gtag('event', 'home_download_all', {n_files: files.length, n_bucket: nBucket(files.length)});
   files.forEach(function(item, i){ setTimeout(function(){ convert(item); }, i*350); });
 });
 $('clearBtn').addEventListener('click', function(){
