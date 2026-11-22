@@ -7,7 +7,7 @@
  */
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -67,13 +67,23 @@ function flipBase64UrlChar(str, idx) {
 const tmpDir = mkdtempSync(join(tmpdir(), "setdpi-license-test-"));
 
 try {
-  console.log("1. Placeholder public key checks (repo license-verify.js)");
+  // The production public key was embedded on 2026-11-19 (commit 2509bad), so
+  // the repo file is now expected to be CONFIGURED. Placeholder behaviour is
+  // still covered below, on a temp copy with the key swapped back out.
+  console.log("1. Production public key checks (repo license-verify.js)");
   const require = createRequire(import.meta.url);
   const repoLib = require("../license-verify.js");
-  check("repo license-verify.js uses explicit placeholder", repoLib.PUBLIC_KEY_SPKI_B64 === repoLib.PUBLIC_KEY_PLACEHOLDER);
-  check("repo isConfigured() is false while placeholder", repoLib.isConfigured() === false);
-  const placeholderRes = await repoLib.verifyLicense("SETDPI1.abc.def");
-  check("placeholder verifyLicense returns not_configured", placeholderRes.ok === false && placeholderRes.reason === "not_configured");
+  const repoVerifyBefore = readFileSync(REPO_VERIFY_FILE, "utf8");
+  check("repo license-verify.js has a real key, not the placeholder", repoLib.PUBLIC_KEY_SPKI_B64 !== repoLib.PUBLIC_KEY_PLACEHOLDER);
+  check("repo isConfigured() is true", repoLib.isConfigured() === true);
+  const junkRes = await repoLib.verifyLicense("SETDPI1.abc.def");
+  check("junk code is rejected (not ok, not not_configured)", junkRes.ok === false && junkRes.reason !== "not_configured");
+  const placeholderVerifyPath = join(tmpDir, "license-verify-placeholder.js");
+  writeFileSync(placeholderVerifyPath, repoVerifyBefore.split(repoLib.PUBLIC_KEY_SPKI_B64).join(repoLib.PUBLIC_KEY_PLACEHOLDER));
+  const placeholderLib = loadVerifyModule(placeholderVerifyPath);
+  check("placeholder copy: isConfigured() is false", placeholderLib.isConfigured() === false);
+  const placeholderRes = await placeholderLib.verifyLicense("SETDPI1.abc.def");
+  check("placeholder copy: verifyLicense returns not_configured", placeholderRes.ok === false && placeholderRes.reason === "not_configured");
 
   console.log("\n2. Keygen in system temp dir (never touches .secrets or repo)");
   const tmpKeyPath = join(tmpDir, "test_private.pem");
@@ -96,7 +106,7 @@ try {
 
   const testLib = loadVerifyModule(tmpVerifyPath);
   check("updated temp license-verify.js isConfigured() is true", testLib.isConfigured() === true);
-  check("repo license-verify.js remains untouched placeholder", readFileSync(REPO_VERIFY_FILE, "utf8").includes(repoLib.PUBLIC_KEY_PLACEHOLDER));
+  check("repo license-verify.js untouched by keygen", readFileSync(REPO_VERIFY_FILE, "utf8") === repoVerifyBefore);
 
   const nowSec = Math.floor(Date.now() / 1000);
   const nowMs = nowSec * 1000;
@@ -303,7 +313,7 @@ try {
   }
 
   // 5a. Placeholder mode in page script
-  const simPlaceholder = runBulkPageSim({ verifyFilePath: REPO_VERIFY_FILE });
+  const simPlaceholder = runBulkPageSim({ verifyFilePath: placeholderVerifyPath });
   simPlaceholder.elements.get("restoreToggle").dispatch("click");
   check("placeholder UI: opens panel & shows unavailable notice without error",
     simPlaceholder.elements.get("restorePanel").hidden === false &&
