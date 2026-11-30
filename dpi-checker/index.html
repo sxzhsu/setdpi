@@ -226,7 +226,7 @@ img,svg{max-width:100%}
   <section class="block" id="how">
     <h2>How to check the DPI of an image online</h2>
     <p>Drop a JPG or PNG onto the DPI Checker above, or click the box to browse. The file is read in your browser. In one pass you see the stored DPI (or PPI) value, the pixel width and height, and the print size those pixels produce at that density. Nothing is uploaded, and the file is not rewritten — this page is a reader.</p>
-    <p>Checking DPI is the step most people skip. A print shop, journal portal, or Etsy listing form then rejects the file for “low resolution,” and the photographer opens an editor looking for a resample slider. Nine times out of ten the pixels were already enough; the density tag was missing or set to 72. A checker tells you which of those two problems you actually have, before you change anything.</p>
+    <p>Start with size, then the tag. Pixel width and height decide whether the file can cover the finish at the requested DPI. The density field is a separate label; many files have none at all, so the report should read that DPI is not set rather than invent 72 or 96. If the pixels are already enough and only the tag is missing or wrong, update it and check the file again here.</p>
     <p>You can also check DPI on Windows (right-click → Properties → Details → Horizontal resolution) and on a Mac (Preview → Tools → Adjust Size). Those dialogs read the same fields this page reads. The browser version is faster when you have a handful of files, and it works on a Chromebook, a phone, or any machine that does not ship Preview.</p>
     <p>Batch is supported: drop up to 50 files. Each row is independent. The checker never mixes one file’s tag with another’s.</p>
   </section>
@@ -240,6 +240,21 @@ img,svg{max-width:100%}
     <p><strong>The inspect line</strong> repeats the raw pair: XResolution, YResolution, ResolutionUnit (inch or cm), and source (EXIF, JFIF, or pHYs converted from px/m). If X and Y differ, the badge and the print-size line still follow the X value the reader used.</p>
     <p><strong>Print size</strong> appears only when a density exists: inches = pixels ÷ DPI, with centimetres = inches × 2.54, both shown to one decimal place. So 3000 × 2400 px at 72 DPI is labelled 41.7 × 33.3 in (3000 ÷ 72 = 41.67, 2400 ÷ 72 = 33.33). If density is missing, the row shows the warning and two assumed sizes at 72 DPI and 96 DPI — those are viewer guesses, not bytes from the file.</p>
     <p><strong>Set a DPI tag</strong> is a link to the homepage changer. This page never writes the file.</p>
+  </section>
+  <section class="block" id="readout-examples">
+    <h2>What the readout looks like on real files</h2>
+    <p>These three sample PNGs match common cases. Download each one and drop it on this page to see the same numbers.</p>
+    <ul>
+      <li>
+        <p><strong>No density tag, enough pixels for 4&times;6 at 300.</strong> A 1200&times;1800 image with no pHYs (or equivalent) chunk reports DPI not set. Any 72 or 96 DPI sizes shown are estimates, not a stored tag. Those pixels cover 4.0 &times; 6.0 inches at 300 DPI. <a href="/dpi-checker/samples/no-density-1200x1800.png" download="no-density-1200x1800.png">Download the 1200&times;1800 PNG with no density tag</a>. If your print service asks for a 300 DPI tag, <a href="/convert-image-to-300-dpi/">set it before sending the file</a>.</p>
+      </li>
+      <li>
+        <p><strong>Tagged 72, same 1200&times;1800 pixels.</strong> The checker shows about 16.7 &times; 25.0 inches at 72 DPI. The image has enough pixels for 4 &times; 6 inches at 300 DPI. If a 300 tag is required, rewrite it and check the downloaded file here. <a href="/dpi-checker/samples/72dpi-1200x1800.png" download="72dpi-1200x1800.png">Download the 1200&times;1800 PNG tagged 72 DPI</a>. Use the <a href="/dpi-calculator/">DPI calculator</a> if you need another print size.</p>
+      </li>
+      <li>
+        <p><strong>Tagged 300, too few pixels for 4&times;6.</strong> A 1024&times;1024 image tagged 300 reports about 3.4&times;3.4 inches. That is too small for a 4&times;6 inch print at that density, even though the tag is already 300. Choose a larger original or a smaller print. <a href="/dpi-checker/samples/300dpi-1024x1024.png" download="300dpi-1024x1024.png">Download the 1024&times;1024 PNG tagged 300 DPI</a>.</p>
+      </li>
+    </ul>
   </section>
   <section class="block" id="meaning">
     <h2>What the number actually means</h2>

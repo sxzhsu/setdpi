@@ -243,23 +243,23 @@ img,svg{max-width:100%}
   </div>
 
   <div style="overflow-x:auto;margin:1.5rem 0 2rem" class="block">
-    <img src="diagram.svg" alt="Why 300 DPI is the print default: 150-line halftone times two, required by photo labs, journals, ID photos, Etsy, KDP and AI-generated images that save at 72 DPI" width="900" loading="lazy" style="width:100%;height:auto;min-width:680px;border-radius:12px;border:1px solid #e6e0d0;background:#fffdf9" />
+    <img src="diagram.svg" alt="Why 300 DPI is the print default: 150-line halftone times two, common print use cases and why image exports need their dimensions checked" width="900" loading="lazy" style="width:100%;height:auto;min-width:680px;border-radius:12px;border:1px solid #e6e0d0;background:#fffdf9" />
   </div>
   <section class="block" id="how">
     <h2>How to convert an image to 300 DPI in the browser</h2>
     <ol>
-      <li><strong>Prepare the final crop:</strong> Choose the JPG or PNG you intend to print and add it here after deciding its aspect ratio.</li>
-      <li><strong>Check the 300 print size:</strong> Keep 300 selected and read the width and height in inches shown for your image.</li>
-      <li><strong>Keep the print copy:</strong> Download the file with its new density metadata and open that copy in your print workflow.</li>
+      <li><strong>Crop for the finish, then check source pixels.</strong> Choose the JPG or PNG you intend to print, crop it to the target aspect ratio, and confirm the pixel width and height cover that finish at 300 DPI (about 1200&times;1800 px for 4&times;6 inches).</li>
+      <li><strong>Add the file and keep 300 selected.</strong> Read the print dimensions under your image. They are the pixel dimensions divided by 300.</li>
+      <li><strong>Download and verify.</strong> Open the downloaded copy in the <a href="/dpi-checker/">DPI Checker</a> and confirm it reports 300 DPI and the same pixel dimensions as the original.</li>
     </ol>
-    <p>The picture is neither decoded and re-encoded nor sent away for processing. Its existing pixels determine the useful print dimensions. For an AI-generated image, check those dimensions just as you would for a camera photograph; the label alone is not evidence of sufficient detail.</p>
+    <p>Try it with <a href="/dpi-checker/samples/72dpi-1200x1800.png" download="72dpi-1200x1800.png">this 1200&times;1800 PNG tagged 72 DPI</a>. On input the checker reads 72 DPI and about 16.7&times;25.0 inches. After you convert it to 300 DPI here, the same pixels read 300 DPI and 4.0&times;6.0 inches. The picture is neither decoded and re-encoded nor sent away for processing. Check the printer’s colour, bleed, and file-format requirements before submitting.</p>
   </section>
   <section class="block" id="habit">
     <h2>Why 300 DPI became the industry habit</h2>
     <p>Offset printing and photo labs settled on roughly 300 pixels per inch because it is dense enough for a 150-line halftone (a common magazine screen) and for dye-sub or inkjet photo paper viewed at arm’s length. Below that, a careful eye starts to see the grid on a small print. Above that, the file grows and the press cannot put more detail on the paper than the screen ruling allows. 300 is a convention, not a law of physics — but it is the convention that preflight software, author guidelines, and marketplace checklists encoded.</p>
-    <p>So when a print shop says “files must be 300 DPI”, they usually mean two things at once, and they only check one of them automatically:</p>
+    <p>A 300 DPI delivery specification can refer to two separate checks.</p>
     <ul>
-      <li>The density tag in the file should read 300 (or the RIP should be told 300). This is what preflight reads in a second.</li>
+      <li>The density tag should read 300 when the recipient requires it.</li>
       <li>The pixel count should support the ordered print size at that density: inches = pixels ÷ 300. A 1200 × 1800 px file is a legitimate 4 × 6 in print at 300 DPI. The same file is not a legitimate 16 × 24 in print at 300 DPI, tag or no tag.</li>
     </ul>
     <p>This tool fixes the first requirement losslessly. It cannot invent the second. If the checker-style readout under each file shows a tiny print size at 300 DPI, the honest next step is a larger original or a specialist upscaler — not another pass through a DPI writer. SetDPI does not upscale.</p>
@@ -284,10 +284,10 @@ img,svg{max-width:100%}
   </section>
   <section class="block" id="scenes">
     <h2>Where a 300 DPI file is actually required</h2>
-    <p><strong>Print shops and photo labs.</strong> Counter software and online order forms run preflight before a human sees the job. A 3000 × 2400 px photo tagged 72 DPI claims a 41-inch print. Against an 8 × 10 order, the system calls the file low-resolution and bounces it. The same pixels tagged 300 DPI claim exactly 10 × 8. That is the rejection this page is built for.</p>
+    <p><strong>Print shops and photo labs.</strong> Check the pixel count against the final size and whether the lab requires a specific density tag. A 3000 × 2400 px image covers 10 × 8 in at 300 DPI.</p>
     <p><strong>Magazine and journal submission.</strong> Author guidelines say “figures at 300 DPI, 600 for line art” because the typesetter, months later, has only the metadata to know how large a figure can sit. Portals increasingly enforce the number automatically. Convert the figure to 300 DPI here, keep the pixels, and re-upload. For charts with thin rules, 600 is the safer tag — use the 600 preset, or the <a href="/increase-image-dpi/">increase</a> page if you want the honesty lecture first.</p>
     <p><strong>ID and passport photos.</strong> A US 2 × 2 in passport image at 300 DPI is 600 × 600 px. Many government uploaders check the tag as well as the pixel box. A phone crop that is already 600 px square but tagged 72 will fail a strict checker; rewriting 300 is the correct fix. This tool will not crop or change colour space. If the portal also wants a specific millimetre size or a plain background, do that first, then convert.</p>
-    <p><strong>Etsy printables, KDP interiors, print-on-demand.</strong> Buyers and platform QA treat 300 DPI as a promise that an A4 or Letter sheet will look crisp. A listing tagged 96 DPI collects “blurry when printed” reviews because home printers obey the tag and stretch the art. Setting 300 DPI does not add detail that was never in the file, but it stops the printer from treating an 8.5-inch design as a 35-inch banner.</p>
+    <p><strong>Etsy printables, KDP interiors, print-on-demand.</strong> Check each intended print size against the crop, bleed, and pixel requirements of the product. A 300 DPI tag can set the intended size when software reads it. Print scaling and borderless settings also affect the final size.</p>
     <p><strong>AI-generated images (ChatGPT, Midjourney, DALL-E, Stable Diffusion, Gemini).</strong> An AI export may contain a 72 DPI tag, another density value, or no density metadata. Inspect its actual label and pixel dimensions before changing it. If the print specification calls for 300 DPI and the pixels already cover the intended paper size, this tool can set the tag while preserving the original image data. Check the recipient's crop, colour and file requirements separately; a 300 DPI label alone does not guarantee acceptance by KDP, Etsy, or a print shop.</p>
     <p>If you are not sure what the file currently claims, check it on the <a href="/dpi-checker/">DPI Checker</a> first. If you need the vocabulary for a client who said PPI, read <a href="/dpi-vs-ppi/">DPI vs PPI</a>. The lossless changer itself also lives on the <a href="/">homepage</a>.</p>
     <p>For a 5 × 7 inch photograph at 300 DPI, start with a 1500 × 2100 pixel image after cropping. A 1800 × 2400 pixel source has a different shape: cropping it to 5:7 while retaining the full height gives about 1714 × 2400 pixels, enough for that print size. The density tag cannot choose which edge to crop, so settle the composition before using this preset.</p>
