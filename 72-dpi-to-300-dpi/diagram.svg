@@ -5,15 +5,15 @@
 
   <rect x="44" y="84" width="390" height="116" rx="12" fill="#f7f4ee"/>
   <text x="64" y="114" font-size="22" font-weight="bold" fill="#a03d28">72 DPI</text>
-  <text x="64" y="138" font-size="13" fill="#6e6759">Screens, web, screenshots, AI default</text>
+  <text x="64" y="138" font-size="13" fill="#6e6759">Density tag in this example</text>
   <text x="64" y="162" font-size="13" font-weight="600" fill="#1b1f28">1200 × 1800 px  →  16.7 × 25.0 in</text>
-  <text x="64" y="184" font-size="12" fill="#6e6759">Preflight: screen-resolution — often rejected</text>
+  <text x="64" y="184" font-size="12" fill="#6e6759">Check the requested density</text>
 
   <rect x="466" y="84" width="390" height="116" rx="12" fill="#f7f4ee"/>
   <text x="486" y="114" font-size="22" font-weight="bold" fill="#a03d28">300 DPI</text>
   <text x="486" y="138" font-size="13" fill="#6e6759">Photo labs, journals, IDs, KDP, Etsy</text>
   <text x="486" y="162" font-size="13" font-weight="600" fill="#1b1f28">1200 × 1800 px  →  4.0 × 6.0 in</text>
-  <text x="486" y="184" font-size="12" fill="#6e6759">Preflight: print-ready — the integer they check</text>
+  <text x="486" y="184" font-size="12" fill="#6e6759">Check pixels for the final print size</text>
 
   <rect x="44" y="216" width="812" height="32" rx="6" fill="#f7f4ee"/>
   <text x="64" y="237" font-size="12" font-weight="bold" fill="#6e6759">PIXEL SIZE</text>
