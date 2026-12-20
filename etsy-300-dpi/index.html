@@ -210,7 +210,7 @@ img,svg{max-width:100%}
       <button class="btn ghost" id="sampleBtn" type="button" style="margin-top:14px">No image handy? Try a sample photo</button>
     </div>
     <input type="file" id="fileInput" accept=".jpg,.jpeg,.jfif,.png,image/jpeg,image/png" multiple>
-    <div id="rows"></div>
+    <div id="rows" data-clarity-mask="true"></div>
     <div class="toolbar" id="toolbar" hidden>
       <span class="hint" id="count"></span>
       <div>
@@ -623,8 +623,8 @@ function renderAll(){
     var dpiBadge = item.dpi ? '<span class="badge">' + item.dpi + ' DPI</span>' : '<span class="badge warn">DPI not set</span>';
     var printInches = (item.w && item.h) ? ((item.w/targetDpi).toFixed(1) + ' × ' + (item.h/targetDpi).toFixed(1) + ' in') : '';
     row.innerHTML =
-      '<img class="thumb" alt="Preview of ' + item.name + '" src="' + item.url + '">' +
-      '<div class="meta"><div class="name"></div><div class="dims">' + (item.w ? item.w + ' × ' + item.h + ' px · ' : '') + item.kind.toUpperCase() + '</div></div>' +
+      '<img class="thumb" alt="Image preview" src="' + item.url + '">' +
+      '<div class="meta"><div class="name" data-clarity-mask="true"></div><div class="dims">' + (item.w ? item.w + ' × ' + item.h + ' px · ' : '') + item.kind.toUpperCase() + '</div></div>' +
       '<span>' + dpiBadge + ' <span class="arrow">→</span> <span class="badge">' + targetDpi + ' DPI</span></span>' +
       '<span class="print">' + printInches + '</span>' +
       '<button class="btn primary" type="button">Download</button>';

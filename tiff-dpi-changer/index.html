@@ -237,8 +237,8 @@ img,svg{max-width:100%}
       <button class="btn ghost" id="sampleBtn" type="button">No TIFF handy? Try a sample TIFF</button>
     </div>
     <input type="file" id="fileInput" accept=".tif,.tiff,image/tiff" multiple>
-    <div class="note" id="skipNotice" hidden></div>
-    <div id="rows"></div>
+    <div class="note" id="skipNotice" data-clarity-mask="true" hidden></div>
+    <div id="rows" data-clarity-mask="true"></div>
     <div class="toolbar" id="toolbar" hidden>
       <span class="hint" id="count"></span>
       <div>
@@ -649,7 +649,7 @@ function renderAll(){
     var dims = (item.w ? item.w + ' × ' + item.h + ' px · ' : '') + 'TIFF' + (item.pages > 1 ? ' · ' + item.pages + ' pages' : '');
     row.innerHTML =
       '<span class="thumb thumb-tiff" aria-hidden="true">TIFF</span>' +
-      '<div class="meta"><div class="name"></div><div class="dims"></div></div>' +
+      '<div class="meta"><div class="name" data-clarity-mask="true"></div><div class="dims" data-clarity-mask="true"></div></div>' +
       '<span>' + dpiBadge + ' <span class="arrow">→</span> <span class="badge">' + targetDpi + ' DPI</span></span>' +
       '<span class="print">' + printSize(item) + '</span>' +
       '<button class="btn primary" type="button" data-i="' + idx + '">Download</button>' +

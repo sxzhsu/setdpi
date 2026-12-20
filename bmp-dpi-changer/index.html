@@ -237,8 +237,8 @@ img,svg{max-width:100%}
       <button class="btn ghost" id="sampleBtn" type="button">No BMP handy? Try a sample BMP</button>
     </div>
     <input type="file" id="fileInput" accept=".bmp,image/bmp,image/x-ms-bmp" multiple>
-    <div class="note" id="skipNotice" hidden></div>
-    <div id="rows"></div>
+    <div class="note" id="skipNotice" data-clarity-mask="true" hidden></div>
+    <div id="rows" data-clarity-mask="true"></div>
     <div class="toolbar" id="toolbar" hidden>
       <span class="hint" id="count"></span>
       <div>
@@ -567,7 +567,7 @@ function renderAll(){
       : '<img class="thumb" alt="">';
     row.innerHTML =
       thumbHtml +
-      '<div class="meta"><div class="name"></div><div class="dims"></div></div>' +
+      '<div class="meta"><div class="name" data-clarity-mask="true"></div><div class="dims" data-clarity-mask="true"></div></div>' +
       '<span>' + dpiBadge + ' <span class="arrow">→</span> <span class="badge">' + targetDpi + ' DPI</span></span>' +
       '<span class="print">' + printSize(item) + '</span>' +
       '<button class="btn primary" type="button" data-i="' + idx + '">Download</button>' +
@@ -576,7 +576,7 @@ function renderAll(){
     row.querySelector('.dims').textContent = dims;
     var imgEl = row.querySelector('img.thumb');
     if(imgEl){
-      imgEl.alt = 'Preview of ' + item.name;
+      imgEl.alt = 'Image preview';
       imgEl.src = item.url;
     }
     row.querySelector('button').addEventListener('click', function(){ convert(item); });

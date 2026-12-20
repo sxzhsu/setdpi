@@ -161,7 +161,7 @@ img,svg{max-width:100%}
 .pw-restore-toggle:focus-visible{outline:2px solid var(--accent,#a03d28);outline-offset:2px}
 .pw-restore-wrap{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line,#e6e0d0)}
 .pw-restore-panel{margin:10px 0 0;padding:12px 14px;border:1px solid var(--line,#e6e0d0);background:rgba(20,18,16,.025)}
-.pw-restore-panel[hidden],.pw-restore-msg[hidden],.pw-paid-note[hidden]{display:none}
+.pw-restore-panel[hidden],.pw-restore-msg[hidden],.pw-paid-note[hidden],.pw-checkout-note[hidden]{display:none}
 .pw-restore-label{display:block;font-size:12.5px;font-weight:600;color:var(--ink,#1c1814);margin:0 0 6px}
 .pw-restore-row{display:flex;gap:8px;flex-wrap:wrap}
 .pw-restore-input{flex:1 1 200px;min-width:0;border:1.5px solid var(--line,#e6e0d0);background:#fff;padding:8px 10px;font-family:var(--mono,ui-monospace,'SF Mono',Menlo,Consolas,monospace);font-size:13px;color:var(--ink,#1c1814)}
@@ -268,7 +268,7 @@ img,svg{max-width:100%}
     </div>
     <input type="file" id="fileInput" accept=".jpg,.jpeg,.jfif,.png,image/jpeg,image/png" multiple>
     <p id="summary" hidden></p>
-    <div id="rows"></div>
+    <div id="rows" data-clarity-mask="true"></div>
     <div class="toolbar" id="toolbar" hidden>
       <span class="hint" id="count"></span>
       <div>
@@ -276,20 +276,21 @@ img,svg{max-width:100%}
         <button class="btn primary" id="dlZip" type="button">Download all as .zip</button>
       </div>
     </div>
-    <div class="note" id="zipNotice" hidden></div>
+    <div class="note" id="zipNotice" data-clarity-mask="true" hidden></div>
     <div class="note pw-paid-note" id="pwPaidNotice" hidden role="status">
-      <strong>Purchase unlocked.</strong> Using another browser or device later? Email us your receipt and we'll send a restore code. (<a href="mailto:support@setdpi.com?subject=SetDPI%20Restore%20Code">support@setdpi.com</a>)
+      <strong>Purchase unlocked.</strong> If this tab was opened from checkout, go back to your first tab and download your zip there. Using another browser or device later? Email us your receipt and we'll send a restore code. (<a href="mailto:support@setdpi.com?subject=SetDPI%20Restore%20Code">support@setdpi.com</a>)
     </div>
 
     <div class="pw-meta" id="pwMeta">
-      <p class="pw-status" id="pwStatus" hidden></p>
+      <p class="pw-status" id="pwStatus" data-clarity-mask="true" hidden></p>
+      <p class="pw-note">Already paid? Restore your purchase with a code, or email support@setdpi.com with your receipt. Please do not pay twice.</p>
       <button type="button" class="pw-restore-toggle" id="restoreToggle" aria-expanded="false" aria-controls="restorePanel">Already bought? Restore your purchase</button>
     </div>
     <div class="pw-restore-panel" id="restorePanel" hidden>
       <form class="pw-restore-form" id="restoreForm" novalidate>
         <label class="pw-restore-label" for="restoreInput">Paste your restore code</label>
         <div class="pw-restore-row">
-          <input type="text" class="pw-restore-input" id="restoreInput" placeholder="SETDPI1...." autocomplete="off" spellcheck="false">
+          <input type="text" class="pw-restore-input" id="restoreInput" data-clarity-mask="true" placeholder="SETDPI1...." autocomplete="off" spellcheck="false">
           <button type="submit" class="btn primary" id="restoreSubmit">Restore</button>
         </div>
       </form>
@@ -306,14 +307,16 @@ img,svg{max-width:100%}
           <button type="button" class="btn primary" id="pwDayPass">Day Pass — $3.99</button>
           <button type="button" class="btn" id="pwLifetime">Lifetime — $39.99</button>
         </div>
-        <p class="pw-note">One-time checkout via Stripe. No monthly subscription. Cancel returns you here.</p>
+        <p class="pw-note">One-time checkout via Stripe, opened in a new tab so your files stay here. No monthly subscription.</p>
+        <p class="pw-note pw-checkout-note" id="pwCheckoutNote" role="status" hidden></p>
+        <p class="pw-note"><strong>Already paid?</strong> Use the restore code below or email support@setdpi.com with your receipt. Please do not pay twice.</p>
         <div class="pw-restore-wrap">
           <button type="button" class="pw-restore-toggle" id="pwRestoreToggle" aria-expanded="false" aria-controls="pwRestorePanel">Already bought? Restore your purchase</button>
           <div class="pw-restore-panel" id="pwRestorePanel" hidden>
             <form class="pw-restore-form" id="pwRestoreForm" novalidate>
               <label class="pw-restore-label" for="pwRestoreInput">Paste your restore code</label>
               <div class="pw-restore-row">
-                <input type="text" class="pw-restore-input" id="pwRestoreInput" placeholder="SETDPI1...." autocomplete="off" spellcheck="false">
+                <input type="text" class="pw-restore-input" id="pwRestoreInput" data-clarity-mask="true" placeholder="SETDPI1...." autocomplete="off" spellcheck="false">
                 <button type="submit" class="btn primary" id="pwRestoreSubmit">Restore</button>
               </div>
             </form>
@@ -397,6 +400,7 @@ img,svg{max-width:100%}
 
 <script src="/paywall-config.js"></script>
 <script src="/license-verify.js"></script>
+<script src="/bulk-delivery.js"></script>
 <script>
 (function(){
 "use strict";
@@ -415,6 +419,12 @@ var PW = (typeof SETDPI_PAYWALL !== 'undefined' && SETDPI_PAYWALL) ? SETDPI_PAYW
 var LIC = (typeof SETDPI_LICENSE !== 'undefined' && SETDPI_LICENSE) ? SETDPI_LICENSE : null;
 var FREE_LIMIT = PW.FREE_LIMIT || 5;
 var processDoneSent = false;
+var DL = (typeof SETDPI_DELIVERY !== 'undefined' && SETDPI_DELIVERY) ? SETDPI_DELIVERY : null;
+var pendingReads = 0;       // files still being read; ZIP is blocked until 0
+var memUnlock = null;       // in-page unlock when localStorage cannot hold it
+var purchaseReported = false;
+var channel = null;
+var paywallWaiting = false; // paywall opened and a checkout tab is out
 
 function track(name, params){
   try {
@@ -422,30 +432,39 @@ function track(name, params){
   } catch (e) {}
 }
 
+var STORAGE_BLOCKED_MSG = 'Your browser blocked local storage, so this purchase is unlocked for this tab only. You can download this batch now. To use it in another browser, email your payment receipt to support@setdpi.com for a restore code. Please do not pay again.';
+
 function readUnlock(){
+  var now = Date.now();
+  var stored = DL ? DL.readRec(localStorage, PW.STORAGE_KEY, now) : null;
   try {
     var raw = localStorage.getItem(PW.STORAGE_KEY);
-    if (!raw) return null;
-    var rec = JSON.parse(raw);
-    if (!rec || !rec.tier) return null;
-    if (rec.tier === 'lifetime') return rec;
-    if (rec.tier === 'day' && typeof rec.until === 'number' && Date.now() < rec.until) return rec;
-    localStorage.removeItem(PW.STORAGE_KEY);
-    return null;
-  } catch (e) { return null; }
+    if (raw && !stored) localStorage.removeItem(PW.STORAGE_KEY);
+  } catch (e) {}
+  var mem = (DL && DL.isValidRec(memUnlock, now)) ? memUnlock : null;
+  if (!stored) return mem;
+  if (!mem) return stored;
+  return DL.mergeUnlock(stored, mem, now);
 }
 
+/* Returns { rec, persisted, changed }. Never lowers an existing tier or expiry. */
 function writeUnlock(tier, untilMs){
-  var rec = { tier: tier, unlockedAt: Date.now() };
-  if (tier === 'day') {
-    rec.until = (typeof untilMs === 'number' && isFinite(untilMs))
-      ? untilMs
-      : (Date.now() + (PW.DAY_PASS_HOURS || 24) * 3600 * 1000);
-  } else {
-    rec.until = null;
+  var now = Date.now();
+  var incoming = DL.buildRec(tier, untilMs, now, PW.DAY_PASS_HOURS || 24);
+  var current = readUnlock();
+  var kept = DL.mergeUnlock(current, incoming, now);
+  if (kept === current) return { rec: current, persisted: true, changed: false };
+  var res = DL.persistRec(localStorage, PW.STORAGE_KEY, kept);
+  if (!res.persisted) {
+    memUnlock = kept;
+    track('unlock_storage_failed', { tier: kept.tier, reason: res.error });
   }
-  try { localStorage.setItem(PW.STORAGE_KEY, JSON.stringify(rec)); } catch (e) {}
-  return rec;
+  notifyUnlock();
+  return { rec: kept, persisted: res.persisted, changed: true };
+}
+
+function notifyUnlock(){
+  try { if (channel) channel.postMessage({ type: 'unlock' }); } catch (e) {}
 }
 
 function isUnlocked(){
@@ -475,6 +494,8 @@ function openPaywall(){
   var pw = $('paywall');
   if (!pw) return;
   if ($('pwClose')) $('pwClose').textContent = 'Not now';
+  if ($('pwCheckoutNote')) { $('pwCheckoutNote').hidden = true; $('pwCheckoutNote').textContent = ''; }
+  paywallWaiting = false;
   pw.hidden = false;
   track('paywall_shown', { free_limit: FREE_LIMIT, file_count: files.length });
 }
@@ -544,10 +565,11 @@ function verifyAndApplyRestore(rawCode, source){
   }
   return LIC.verifyLicense(rawCode, { dayPassHours: PW.DAY_PASS_HOURS || 24 }).then(function(res){
     if (res && res.ok) {
-      writeUnlock(res.tier, res.expiresAt);
+      var w = writeUnlock(res.tier, res.expiresAt);
       updateUnlockStatus();
       if ($('dlZip')) $('dlZip').textContent = 'Download all as .zip';
       track('restore_result', { ok: true, tier: res.tier, source: src });
+      res.persisted = w.persisted;
       return res;
     }
     var reason = (res && res.reason) ? res.reason : 'invalid';
@@ -601,6 +623,9 @@ function bindRestoreWidget(cfg){
           var hrs = Math.max(1, Math.ceil(Math.max(0, (res.expiresAt || 0) - Date.now()) / 3600000));
           setRestoreMessage(msgEl, 'ok', 'Restored! Bulk zip download is now unlocked (Day Pass, ~' + hrs + 'h left).');
         }
+        if (res.persisted === false) {
+          setRestoreMessage(msgEl, 'ok', 'Restored for this tab only. ' + STORAGE_BLOCKED_MSG);
+        }
         if (cfg.source === 'paywall' && $('pwClose')) {
           $('pwClose').textContent = 'Continue';
         }
@@ -612,33 +637,69 @@ function bindRestoreWidget(cfg){
   });
 }
 
+function showCheckoutFallback(url){
+  var box = $('pwCheckoutNote');
+  if (!box) return;
+  box.hidden = false;
+  box.textContent = '';
+  var a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.textContent = 'Open checkout in a new tab';
+  box.appendChild(document.createTextNode('Your browser blocked the checkout tab. '));
+  box.appendChild(a);
+  box.appendChild(document.createTextNode('. Keep this tab open so your files stay here.'));
+}
+
 function checkout(tier){
-  track('checkout_click', { tier: tier, price: tier === 'lifetime' ? 39.99 : 3.99 });
+  track('checkout_click', { tier: tier, price: tier === 'lifetime' ? 39.99 : 3.99, transport_type: 'beacon' });
   var url = typeof setdpiPaywallUrl === 'function' ? setdpiPaywallUrl(tier) : (tier === 'lifetime' ? PW.PLACEHOLDER_LIFETIME_URL : PW.PLACEHOLDER_DAY_PASS_URL);
   var ready = typeof setdpiPaywallUrlReady === 'function' ? setdpiPaywallUrlReady(url) : /^https?:\/\//i.test(url || '');
   if (!ready) {
     alert('Payment Link not configured yet (' + (url || 'empty') + '). Paste the live buy.stripe.com URL into /paywall-config.js, then retry.');
     return;
   }
-  window.location.href = url;
+  /* New tab: this page keeps the selected files and the custom DPI. */
+  paywallWaiting = true;
+  var w = null;
+  try { w = window.open(url, '_blank'); } catch (e) { w = null; }
+  if (!w) { showCheckoutFallback(url); return; }
+  try { w.opener = null; } catch (e) {}
+  var box = $('pwCheckoutNote');
+  if (box) {
+    box.hidden = false;
+    box.textContent = 'Checkout opened in a new tab. Keep this tab open: once the payment goes through, your batch unlocks here and you can download the zip.';
+  }
 }
+
+function zipTotalBytes(){
+  var total = 0, i;
+  for (i = 0; i < files.length; i++) total += ensureOut(files[i]).length;
+  return total;
+}
+
+function showZipNotice(text){
+  var notice = $('zipNotice');
+  if (!notice) return;
+  notice.hidden = !text;
+  notice.textContent = text || '';
+}
+
+var OVER_LIMIT_MSG = 'This batch is over 800 MiB. Split it into smaller batches instead of building one zip — the archive is assembled in RAM and a huge one can crash the tab. Nothing was charged.';
 
 function doZipDownload(){
   if (!files.length) return;
+  if (pendingReads > 0) { showZipNotice('Still reading ' + pendingReads + ' file' + (pendingReads > 1 ? 's' : '') + '. Wait a moment, then download again.'); return; }
   var entries = [], total = 0, i, out;
+  var names = DL.uniqueNames(files.map(function(f){ return outName(f.name, targetDpi); }));
   for (i = 0; i < files.length; i++) {
     out = ensureOut(files[i]);
     total += out.length;
-    entries.push({ name: outName(files[i].name, targetDpi), data: out });
+    entries.push({ name: names[i], data: out });
   }
-  var notice = $('zipNotice');
-  if (total > ZIP_MAX) {
-    notice.hidden = false;
-    notice.textContent = 'This batch is over 800 MB. Split it into smaller batches instead of building one zip — the archive is assembled in RAM and a huge one can crash the tab.';
-    return;
-  }
-  notice.hidden = true;
-  notice.textContent = '';
+  if (total > DL.ZIP_MAX_BYTES) { showZipNotice(OVER_LIMIT_MSG); return; }
+  showZipNotice('');
   var zip = zipStore(entries);
   var a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([zip], { type: 'application/zip' }));
@@ -647,23 +708,46 @@ function doZipDownload(){
   setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
 
+/* Another tab (the Stripe return page) wrote the unlock: pick it up here. */
+function onUnlockSignal(){
+  if (!isUnlocked()) return;
+  updateUnlockStatus();
+  if ($('dlZip')) $('dlZip').textContent = 'Download all as .zip';
+  if (paywallWaiting && $('paywall') && !$('paywall').hidden) {
+    var box = $('pwCheckoutNote');
+    if (box) { box.hidden = false; box.textContent = 'Payment received. Your batch is unlocked — press Download zip below.'; }
+    if ($('pwClose')) $('pwClose').textContent = 'Download zip';
+  }
+}
+
 function handlePaidQuery(){
   try {
+    var parsed = DL.parsePaidQuery(window.location.search);
+    if (!parsed.paid) return;
     var q = new URLSearchParams(window.location.search);
-    var paid = (q.get('paid') || '').toLowerCase();
-    var tier = (q.get('tier') || '').toLowerCase();
-    if (paid === '1' || paid === 'true' || paid === 'day' || paid === 'lifetime') {
-      if (paid === 'day' || paid === 'lifetime') tier = paid;
-      if (tier !== 'day' && tier !== 'lifetime') tier = 'lifetime';
-      writeUnlock(tier);
-      track('purchase_success', { tier: tier });
-      var paidNotice = $('pwPaidNotice');
-      if (paidNotice) paidNotice.hidden = false;
-      q.delete('paid'); q.delete('tier');
-      var next = window.location.pathname + (q.toString() ? ('?' + q.toString()) : '') + window.location.hash;
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState({}, '', next);
+    var paidNotice = $('pwPaidNotice');
+    if (!parsed.tier) {
+      /* No usable tier: grant nothing, tell the buyer how to get the right plan. */
+      if (paidNotice) {
+        paidNotice.hidden = false;
+        paidNotice.textContent = 'We could not tell which plan this return link was for, so nothing was unlocked. If you already paid, email your receipt to support@setdpi.com for a restore code. Please do not pay again.';
       }
+      track('purchase_return_no_tier', {});
+    } else {
+      var w = writeUnlock(parsed.tier);
+      if (paidNotice) {
+        paidNotice.hidden = false;
+        if (!w.persisted) paidNotice.textContent = STORAGE_BLOCKED_MSG;
+      }
+      if (w.changed && !purchaseReported) {
+        purchaseReported = true;
+        track('purchase_success', { tier: w.rec.tier, persisted: w.persisted ? 1 : 0 });
+      }
+    }
+    q.delete('paid'); q.delete('tier');
+    var next = window.location.pathname + (q.toString() ? ('?' + q.toString()) : '') + window.location.hash;
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({}, '', next);
     }
   } catch (e) {}
 }
@@ -999,6 +1083,9 @@ input.addEventListener('change', function(){ addFiles(input.files); input.value=
 
 function addFiles(list){
   var arr = Array.prototype.slice.call(list).slice(0, 200);
+  if(!arr.length) return;
+  processDoneSent = false;
+  pendingReads += arr.length;
   arr.forEach(function(f){
     f.arrayBuffer().then(function(buf){
       var u = new Uint8Array(buf);
@@ -1017,6 +1104,17 @@ function addFiles(list){
       img.onload = function(){ item.w = img.naturalWidth; item.h = img.naturalHeight; renderAll(); };
       img.src = item.url;
       renderAll();
+    }).catch(function(){
+      alert((f.name||'File') + ': could not be read.');
+    }).then(function(){
+      pendingReads = Math.max(0, pendingReads - 1);
+      if(pendingReads === 0){
+        if(files.length && !processDoneSent){
+          processDoneSent = true;
+          track('process_done', { file_count: files.length });
+        }
+        if($('zipNotice') && /^Still reading/.test($('zipNotice').textContent)) showZipNotice('');
+      }
     });
   });
 }
@@ -1059,8 +1157,8 @@ function renderAll(){
       ? '<span class="badge">' + item.dpi + ' DPI</span>'
       : '<span class="badge warn">DPI not set</span>';
     row.innerHTML =
-      '<img class="thumb" width="52" height="52" alt="Preview of ' + item.name + '" src="' + item.url + '">' +
-      '<div class="meta"><div class="name"></div><div class="dims">' + (item.w ? item.w + ' × ' + item.h + ' px · ' : '') + item.kind.toUpperCase() + '</div></div>' +
+      '<img class="thumb" width="52" height="52" alt="Image preview" src="' + item.url + '">' +
+      '<div class="meta"><div class="name" data-clarity-mask="true"></div><div class="dims">' + (item.w ? item.w + ' × ' + item.h + ' px · ' : '') + item.kind.toUpperCase() + '</div></div>' +
       '<span>' + dpiBadge + ' <span class="arrow">→</span> <span class="badge">' + targetDpi + ' DPI</span></span>' +
       '<span class="print">' + printSize(item) + '</span>' +
       '<button class="btn primary" type="button" data-i="' + idx + '">Download</button>';
@@ -1069,10 +1167,6 @@ function renderAll(){
     box.appendChild(row);
   });
   $('toolbar').hidden = files.length === 0;
-  if(files.length && !processDoneSent){
-    processDoneSent = true;
-    track('process_done', { file_count: files.length });
-  }
   if(!files.length){ processDoneSent = false; }
   /* refresh free/paid hint on count */
   if($('dlZip')){
@@ -1098,14 +1192,27 @@ function renderAll(){
   }
 }
 $('dlZip').addEventListener('click', function(){
-  if(!files.length) return;
+  if(!files.length && !pendingReads) return;
+  if(pendingReads > 0){
+    showZipNotice('Still reading ' + pendingReads + ' file' + (pendingReads > 1 ? 's' : '') + '. Wait a moment, then press the button again.');
+    return;
+  }
+  /* Size check comes before the paywall: nobody pays for a zip that cannot be built. */
+  if(zipTotalBytes() > DL.ZIP_MAX_BYTES){
+    showZipNotice(OVER_LIMIT_MSG);
+    return;
+  }
+  showZipNotice('');
   if(isUnlocked() || files.length <= FREE_LIMIT){
     doZipDownload();
     return;
   }
   openPaywall();
 });
-if($('pwClose')) $('pwClose').addEventListener('click', closePaywall);
+if($('pwClose')) $('pwClose').addEventListener('click', function(){
+  closePaywall();
+  if (isUnlocked() && files.length) doZipDownload();
+});
 if($('paywall')) $('paywall').addEventListener('click', function(e){ if(e.target === $('paywall')) closePaywall(); });
 if($('pwDayPass')) $('pwDayPass').addEventListener('click', function(){ checkout('day'); });
 if($('pwLifetime')) $('pwLifetime').addEventListener('click', function(){ checkout('lifetime'); });
@@ -1128,6 +1235,17 @@ bindRestoreWidget({
   msgId: 'pwRestoreMsg'
 });
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closePaywall(); });
+if (typeof BroadcastChannel === 'function') {
+  try {
+    channel = new BroadcastChannel('setdpi_bulk_unlock');
+    channel.onmessage = function(){ onUnlockSignal(); };
+  } catch (e) { channel = null; }
+}
+if (typeof window.addEventListener === 'function') {
+  window.addEventListener('storage', function(e){
+    if (!e || e.key === PW.STORAGE_KEY || e.key === null) onUnlockSignal();
+  });
+}
 handlePaidQuery();
 updateUnlockStatus();
 track('bulk_enter', { path: '/bulk-dpi-changer/' });
@@ -1153,7 +1271,7 @@ $('sampleBtn').addEventListener('click', function(e){
   }, 'image/jpeg', 0.92);
 });
 /* test hook: byte-level API surface for automated verification */
-window.__setdpi = {readJpegDpi:readJpegDpi, writeJpegDpi:writeJpegDpi, readPngDpi:readPngDpi, writePngDpi:writePngDpi, isJpeg:isJpeg, isPng:isPng, zipStore:zipStore, outName:outName, crc32:crc32, isUnlocked:isUnlocked, readUnlock:readUnlock, writeUnlock:writeUnlock, openPaywall:openPaywall, verifyAndApplyRestore:verifyAndApplyRestore, isRestoreConfigured:isRestoreConfigured, FREE_LIMIT:FREE_LIMIT};
+window.__setdpi = {readJpegDpi:readJpegDpi, writeJpegDpi:writeJpegDpi, readPngDpi:readPngDpi, writePngDpi:writePngDpi, isJpeg:isJpeg, isPng:isPng, zipStore:zipStore, outName:outName, crc32:crc32, isUnlocked:isUnlocked, readUnlock:readUnlock, writeUnlock:writeUnlock, onUnlockSignal:onUnlockSignal, pendingCount:function(){ return pendingReads; }, openPaywall:openPaywall, verifyAndApplyRestore:verifyAndApplyRestore, isRestoreConfigured:isRestoreConfigured, FREE_LIMIT:FREE_LIMIT};
 })();
 </script>
 </body>

@@ -213,7 +213,7 @@ try {
   const configYml = readFileSync(join(REPO_ROOT, "_config.yml"), "utf8");
 
   check("bulk page loads /license-verify.js", bulkHtml.includes('<script src="/license-verify.js"></script>'));
-  check("bulk page keeps handlePaidQuery / ?paid= flow", bulkHtml.includes("function handlePaidQuery()") && bulkHtml.includes("q.get('paid')"));
+  check("bulk page keeps handlePaidQuery / ?paid= flow", bulkHtml.includes("function handlePaidQuery()") && bulkHtml.includes("DL.parsePaidQuery(window.location.search)"));
   check("bulk page has post-payment restore hint", bulkHtml.includes("Using another browser or device later? Email us your receipt and we'll send a restore code."));
   check("bulk page has restore entry copy", bulkHtml.includes("Already bought? Restore your purchase"));
   check("bulk page links contact email support@setdpi.com", bulkHtml.includes("support@setdpi.com"));
@@ -307,6 +307,7 @@ try {
     sandbox.globalThis = sandbox;
     vm.createContext(sandbox);
     vm.runInContext(readFileSync(join(REPO_ROOT, "paywall-config.js"), "utf8"), sandbox);
+    vm.runInContext(readFileSync(join(REPO_ROOT, "bulk-delivery.js"), "utf8"), sandbox);
     vm.runInContext(readFileSync(verifyFilePath, "utf8"), sandbox);
     vm.runInContext(pageScript, sandbox);
     return { sandbox, elements, events, storage };

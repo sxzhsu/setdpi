@@ -211,7 +211,7 @@ img,svg{max-width:100%}
       <button class="btn ghost" id="sampleBtn" type="button">No image handy? Try a sample photo</button>
     </div>
     <input type="file" id="fileInput" accept=".jpg,.jpeg,.jfif,.png,image/jpeg,image/png" multiple>
-    <div id="rows"></div>
+    <div id="rows" data-clarity-mask="true"></div>
     <div class="toolbar" id="toolbar" hidden>
       <span class="hint" id="count"></span>
       <div>
@@ -609,8 +609,8 @@ function renderAll(){
     var warn = item.dpi ? '' : '<span class="warn-msg">No DPI metadata found — most screenshots and web images have none. Viewers assume 72 or 96 DPI in that case.' +
       (item.w ? ' Assumed print size: ' + inchCm(item.w, item.h, 72) + ' @ 72 · ' + inchCm(item.w, item.h, 96) + ' @ 96.' : '') + '</span>';
     row.innerHTML =
-      '<img class="thumb" alt="Preview of ' + item.name + '" src="' + item.url + '">' +
-      '<div class="meta"><div class="name"></div><div class="dims">' + (item.w ? item.w + ' × ' + item.h + ' px · ' : '') + item.kind.toUpperCase() + ' · ' + dpiHtml + '</div><div class="raw">' + rawInspectLine(item.raw) + '</div></div>' +
+      '<img class="thumb" alt="Image preview" src="' + item.url + '">' +
+      '<div class="meta"><div class="name" data-clarity-mask="true"></div><div class="dims">' + (item.w ? item.w + ' × ' + item.h + ' px · ' : '') + item.kind.toUpperCase() + ' · ' + dpiHtml + '</div><div class="raw">' + rawInspectLine(item.raw) + '</div></div>' +
       (printHtml ? '<span class="print">' + printHtml + '</span>' : warn) +
       '<a class="btn ghost" href="/">Set a DPI tag</a>';
     row.querySelector('.name').textContent = item.name;
