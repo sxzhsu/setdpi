@@ -352,13 +352,23 @@ try {
     const assigns = [...html.matchAll(/\.innerHTML\s*=\s*([\s\S]*?);/g)].map((m) => m[1]);
     check(`${rel}: no file name inside innerHTML`, assigns.every((a) => !/\b(item|file|f)\.name\b/.test(a)));
     check(`${rel}: no file name in alt`, !/alt="[^"]*'\s*\+/.test(html) && !/Preview of/.test(html) && !/\.alt\s*=\s*[^;]*\.name/.test(html));
-    check(`${rel}: Title, H1 and adsbygoogle unchanged`,
+    check(`${rel}: Title and H1 unchanged`,
       grab(html, /<title>[\s\S]*?<\/title>/) === grab(base, /<title>[\s\S]*?<\/title>/) &&
-      grab(html, /<h1[\s\S]*?<\/h1>/) === grab(base, /<h1[\s\S]*?<\/h1>/) &&
-      (html.match(/adsbygoogle\.js[^"']*/g) || []).join("|") === (base.match(/adsbygoogle\.js[^"']*/g) || []).join("|"));
+      grab(html, /<h1[\s\S]*?<\/h1>/) === grab(base, /<h1[\s\S]*?<\/h1>/));
   }
   check("bulk page masks license inputs", /id="restoreInput" data-clarity-mask="true"/.test(bulkHtml) && /id="pwRestoreInput" data-clarity-mask="true"/.test(bulkHtml));
-  check("adsbygoogle.js still referenced on the home page", read("index.html").includes("adsbygoogle.js") === git("index.html").includes("adsbygoogle.js"));
+  const allHtml = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.name === "node_modules" || e.name === ".git") continue;
+      const full = join(dir, e.name);
+      if (e.isDirectory()) walk(full);
+      else if (e.name.endsWith(".html")) allHtml.push(full);
+    }
+  };
+  walk(REPO_ROOT);
+  check("production HTML has 0 adsbygoogle.js / ca-pub- leftovers", allHtml.length > 0 && allHtml.every((f) => !/adsbygoogle\.js|ca-pub-/.test(readFileSync(f, "utf8"))), String(allHtml.length));
+  check("ads.txt removed", !existsSync(join(REPO_ROOT, "ads.txt")));
   const diffNames = execFileSync("git", ["-C", REPO_ROOT, "diff", "--name-only", BASE_COMMIT], { encoding: "utf8" });
   check("paywall-config.js (price, Stripe URLs) untouched", !diffNames.split("\n").includes("paywall-config.js"));
 } catch (err) {
