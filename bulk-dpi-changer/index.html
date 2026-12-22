@@ -21,7 +21,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='26' font-weight='bold' fill='white' text-anchor='middle'%3EDPI%3C/text%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Bulk Image DPI Changer","url":"https://setdpi.com/bulk-dpi-changer/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Bulk image DPI changer: batch-convert many JPG/PNG files to 300 DPI (or any value) losslessly in the browser and download one zip. Nothing is uploaded.","featureList":["Batch-change DPI on many JPG and PNG files","Download all as one zip","Lossless metadata rewrite","No upload"],"datePublished":"2026-09-05","dateModified":"2026-09-05","author":{"@type":"Organization","name":"SetDPI","url":"https://setdpi.com/"},"publisher":{"@type":"Organization","name":"SetDPI","url":"https://setdpi.com/"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"Bulk Image DPI Changer","url":"https://setdpi.com/bulk-dpi-changer/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":[{"@type":"Offer","name":"Free small batch","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Day Pass","price":"3.99","priceCurrency":"USD"},{"@type":"Offer","name":"Lifetime","price":"39.99","priceCurrency":"USD"}],"description":"Bulk image DPI changer: batch-convert many JPG/PNG files to 300 DPI (or any value) losslessly in the browser and download one zip. Nothing is uploaded.","featureList":["Batch-change DPI on many JPG and PNG files","Download all as one zip","Lossless metadata rewrite","No upload"],"datePublished":"2026-09-05","dateModified":"2026-09-05","author":{"@type":"Organization","name":"SetDPI","url":"https://setdpi.com/"},"publisher":{"@type":"Organization","name":"SetDPI","url":"https://setdpi.com/"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"HowTo","name":"How to bulk-change image DPI online","step":[{"@type":"HowToStep","name":"Add a batch of images","text":"Drop up to 200 JPG or PNG files into the tool, or click to choose. The current DPI of each image is shown instantly."},{"@type":"HowToStep","name":"Choose the target DPI","text":"300 DPI is selected by default (the print standard). Pick 72, 96, 150, 200, 600, 1200, or type any value from 1 to 10000."},{"@type":"HowToStep","name":"Download the zip","text":"Click Download all as .zip. Each file's density metadata is rewritten losslessly in your browser and packed into one archive. Pixels are untouched and nothing is uploaded."}]}
@@ -176,7 +176,7 @@ img,svg{max-width:100%}
 </style>
 <link rel="stylesheet" href="/press.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D7MHQW8G6N"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-D7MHQW8G6N');</script>
+<script>if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]selftest=1(&|$)/.test(location.search))window['ga-disable-G-D7MHQW8G6N']=true;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-D7MHQW8G6N');</script>
 <script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","xne51u96hs");</script>
 </head>
 <body>
@@ -201,6 +201,8 @@ img,svg{max-width:100%}
           <a href="/dpi-calculator/">DPI Calculator</a>
           <a href="/increase-image-dpi/">Increase DPI</a>
           <span class="here" aria-current="page">Bulk DPI Changer</span>
+          <a href="/etsy-300-dpi/">Etsy 300 DPI</a>
+          <a href="/dtf-print-300-dpi/">DTF Print 300 DPI</a>
           <a href="/png-dpi-changer/">PNG DPI Changer</a>
           <a href="/jpeg-dpi-changer/">JPEG DPI Changer</a>
           <a href="/tiff-dpi-changer/">TIFF DPI Changer</a>
@@ -335,7 +337,7 @@ img,svg{max-width:100%}
   <section class="block" id="who">
     <h2>Who needs to change DPI in bulk</h2>
     <p>Print shops see this every week: a client hands over a folder of 60 JPEGs, every one tagged 72&nbsp;DPI because that is what the camera, the phone, or “Save for Web” wrote. Preflight rejects the job as low resolution even when the pixel counts are fine. Opening each file in Photoshop to untick Resample and type 300 is not a workflow. The shop needs the whole folder rewritten, same pixels, new density tag, and a zip to send back or to drop on the RIP.</p>
-    <p>POD and Etsy sellers have the same shape of problem with a different label. A printable shop listing 30 wall-art files cannot upload half of them at 96&nbsp;DPI and hope buyers’ printers ignore the tag — they will not. Photographers delivering a wedding or portrait gallery to a lab get one rejection email for the set when Lightroom exported 72. Archive and scan projects are worse on volume: a box of correspondence scanned as PNG or JPEG may be hundreds of pages, all of which should carry the scan DPI in pHYs or JFIF so a later reprint or OCR pipeline knows the intended inches.</p>
+    <p>POD and Etsy sellers have the same shape of problem with a different label. A printable shop listing 30 wall-art files cannot upload half of them at 96&nbsp;DPI and hope buyers’ printers ignore the tag — they will not. Single listings are covered in the <a href="/etsy-300-dpi/">Etsy 300 DPI</a> guide and transfer files in <a href="/dtf-print-300-dpi/">DTF print 300 DPI</a>. Photographers delivering a wedding or portrait gallery to a lab get one rejection email for the set when Lightroom exported 72. Archive and scan projects are worse on volume: a box of correspondence scanned as PNG or JPEG may be hundreds of pages, all of which should carry the scan DPI in pHYs or JFIF so a later reprint or OCR pipeline knows the intended inches.</p>
     <p>The bulk image DPI changer is built for those four desks. It is not a different engine from the homepage <a href="/">Image DPI Changer</a> — same JFIF/EXIF/pHYs rewrite, same lossless promise — it is the same engine with a drop zone that expects a batch and a button that packs every converted file into one zip. If you only have one picture, the homepage is enough. If you have a folder, stay here.</p>
   </section>
 
