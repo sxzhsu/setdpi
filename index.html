@@ -836,6 +836,26 @@ function renderAll(){
 }
 /* 6+ valid images: offer one ZIP and carry the images to the bulk page so nobody picks them again.
    The images go through IndexedDB on this device only; only counts reach analytics. */
+/* Drop a leftover or expired handoff record (older than 15 minutes) so "deleted when read, gone when expired" holds. */
+(function purgeStaleHandoff(){
+  try {
+    if (!window.indexedDB) return;
+    var req = indexedDB.open('setdpi_handoff', 1);
+    req.onupgradeneeded = function(){ try { req.result.createObjectStore('h'); } catch (e) {} };
+    req.onerror = req.onblocked = function(){};
+    req.onsuccess = function(){
+      var db = req.result;
+      try {
+        var tx = db.transaction('h', 'readwrite'), st = tx.objectStore('h'), g = st.get('batch');
+        g.onsuccess = function(){
+          var rec = g.result;
+          if (rec && !(rec.v === 1 && typeof rec.ts === 'number' && Date.now() - rec.ts < 15 * 60 * 1000)) st.delete('batch');
+        };
+        tx.oncomplete = tx.onerror = tx.onabort = function(){ try { db.close(); } catch (e) {} };
+      } catch (e) { try { db.close(); } catch (e2) {} }
+    };
+  } catch (e) {}
+})();
 var ZIP_OFFER_MIN = 6, zipOfferShown = false, zipOfferBusy = false;
 function renderZipOffer(){
   var z = $('zipOffer');

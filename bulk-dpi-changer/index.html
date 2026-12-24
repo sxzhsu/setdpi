@@ -516,8 +516,9 @@ function setPaywallLead(){
   lead.textContent = '';
   var b1 = document.createElement('strong'); b1.textContent = n + ' images';
   var b2 = document.createElement('strong'); b2.textContent = targetDpi + ' DPI';
+  lead.appendChild(document.createTextNode('Your '));
   lead.appendChild(b1);
-  lead.appendChild(document.createTextNode(' are now '));
+  lead.appendChild(document.createTextNode(' are set to '));
   lead.appendChild(b2);
   lead.appendChild(document.createTextNode(' (' + formatMB(zipTotalBytes()) + ' in total). Download them as one ZIP instead of ' + n + ' separate downloads.'));
 }
@@ -1241,7 +1242,7 @@ if($('pwFree5')) $('pwFree5').addEventListener('click', function(){
   track('paywall_free5_click', { file_count: files.length, free_limit: FREE_LIMIT });
   closePaywall();
   doZipDownload(FREE_LIMIT);
-  if (files.length > FREE_LIMIT) showZipNotice('Downloaded the first ' + FREE_LIMIT + ' of ' + files.length + ' images. The other ' + (files.length - FREE_LIMIT) + ' need a Day Pass or Lifetime.');
+  if (files.length > FREE_LIMIT) showZipNotice('Downloaded the first ' + FREE_LIMIT + ' of ' + files.length + ' images. To get the other ' + (files.length - FREE_LIMIT) + ' in the same ZIP, use a Day Pass or Lifetime.');
 });
 if($('pwDayPass')) $('pwDayPass').addEventListener('click', function(){ checkout('day'); });
 if($('pwLifetime')) $('pwLifetime').addEventListener('click', function(){ checkout('lifetime'); });

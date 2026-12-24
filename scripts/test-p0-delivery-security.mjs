@@ -390,14 +390,14 @@ try {
     check("7-image batch opens the wall", sim.elements.get("paywall").hidden === false);
     const lead = sim.elements.get("pwLead");
     const leadText = lead.children.map((c) => (c.nodeType === 3 ? c.text : c.textContent)).join("");
-    check("wall lead names this batch (count, DPI, size)", /^7 images are now 300 DPI \(\d+(\.\d+)? MB in total\)\. Download them as one ZIP instead of 7 separate downloads\.$/.test(leadText), leadText);
+    check("wall lead names this batch (count, DPI, size)", /^Your 7 images are set to 300 DPI \(\d+(\.\d+)? MB in total\)\. Download them as one ZIP instead of 7 separate downloads\.$/.test(leadText), leadText);
     sim.elements.get("pwFree5").dispatch("click");
     check("free option closes the wall and downloads one ZIP", sim.elements.get("paywall").hidden === true && sim.downloads.length === 1);
     const names = zipNames(blobBytes(sim.downloads[0].blob));
     check("free ZIP holds exactly the first 5 images", names && names.length === 5 && names[0].startsWith("z1_") && names[4].startsWith("z5_"), JSON.stringify(names));
     check("free ZIP file name says first-5", /first-5\.zip$/.test(sim.downloads[0].name), sim.downloads[0].name);
     check("free click is tracked with counts only", sim.events.some((e) => e.name === "paywall_free5_click" && e.params.file_count === 7 && e.params.free_limit === 5 && !("name" in e.params)));
-    check("notice says the other 2 need a pass", /first 5 of 7/.test(sim.elements.get("zipNotice").textContent) && /other 2/.test(sim.elements.get("zipNotice").textContent));
+    check("notice says the other 2 need a pass", /first 5 of 7/.test(sim.elements.get("zipNotice").textContent) && /To get the other 2 in the same ZIP, use a Day Pass or Lifetime\./.test(sim.elements.get("zipNotice").textContent) && !/need a/i.test(sim.elements.get("zipNotice").textContent));
     check("free option does not unlock the full batch", sim.sandbox.__setdpi.isUnlocked() === false);
     sim.elements.get("dlZip").dispatch("click");
     check("full ZIP still hits the wall afterwards", sim.elements.get("paywall").hidden === false);
@@ -414,6 +414,7 @@ try {
   }
   {
     const home = read("index.html");
+    check("home purges expired or malformed handoff records on load", /purgeStaleHandoff/.test(home) && /st\.delete\('batch'\)/.test(home) && /15 \* 60 \* 1000/.test(home));
     check("home has the ZIP offer button, hidden by default", /id="zipOffer"[^>]*hidden/.test(home));
     check("offer appears from 6 images", /ZIP_OFFER_MIN\s*=\s*6/.test(home) && /files\.length >= ZIP_OFFER_MIN/.test(home));
     check("offer text promises first 5 free", /one ZIP \\u2014 first 5 free/.test(home));
