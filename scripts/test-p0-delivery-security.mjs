@@ -32,6 +32,7 @@ const IDS = [
   "clearBtn", "dlZip", "zipNotice", "pwPaidNotice", "pwStatus", "paywall",
   "pwClose", "pwDayPass", "pwLifetime", "sampleBtn", "pwCheckoutNote",
   "restoreToggle", "restorePanel", "restoreForm", "restoreInput", "restoreSubmit", "restoreMsg",
+  "pwLead", "pwFree5", "handoffNote",
   "pwRestoreToggle", "pwRestorePanel", "pwRestoreForm", "pwRestoreInput", "pwRestoreSubmit", "pwRestoreMsg",
 ];
 
@@ -371,6 +372,59 @@ try {
   check("ads.txt removed", !existsSync(join(REPO_ROOT, "ads.txt")));
   const diffNames = execFileSync("git", ["-C", REPO_ROOT, "diff", "--name-only", BASE_COMMIT], { encoding: "utf8" });
   check("paywall-config.js (price, Stripe URLs) untouched", !diffNames.split("\n").includes("paywall-config.js"));
+
+  console.log("\n8. Paywall copy about this batch, free 5-image ZIP, home → bulk handoff");
+  {
+    const wallHtml = bulkHtml.slice(bulkHtml.indexOf('id="paywall"'), bulkHtml.indexOf('id="pwClose"'));
+    check("wall no longer says single files stay free / wall is only for zip", !/stay free forever|only for bulk zip|Single-file/i.test(wallHtml));
+    check("llms.txt no longer teaches the single-file workaround", !/stay free forever|wall is only for bulk/i.test(read("llms.txt")));
+    check("wall keeps prices and Stripe-only checkout note", /\$3\.99/.test(wallHtml) && /\$39\.99/.test(wallHtml) && /No monthly subscription/.test(wallHtml));
+    check("wall has the two plan sublines", /24 hours, unlimited batches/.test(wallHtml) && /Pay once, every batch from now on/.test(wallHtml));
+    check("wall keeps Already paid / Restore", /Already paid\?/.test(wallHtml) && /Restore your purchase/.test(wallHtml));
+    check("wall offers a free first-5 ZIP", /id="pwFree5"[^>]*>Download the first 5 as a free ZIP/.test(wallHtml));
+
+    const sim = runBulk();
+    sim.elements.get("customDpi").value = "300";
+    await addAndSettle(sim, [1, 2, 3, 4, 5, 6, 7].map((n) => makeFile(`z${n}.png`, makePng(n * 10))));
+    sim.elements.get("dlZip").dispatch("click");
+    check("7-image batch opens the wall", sim.elements.get("paywall").hidden === false);
+    const lead = sim.elements.get("pwLead");
+    const leadText = lead.children.map((c) => (c.nodeType === 3 ? c.text : c.textContent)).join("");
+    check("wall lead names this batch (count, DPI, size)", /^7 images are now 300 DPI \(\d+(\.\d+)? MB in total\)\. Download them as one ZIP instead of 7 separate downloads\.$/.test(leadText), leadText);
+    sim.elements.get("pwFree5").dispatch("click");
+    check("free option closes the wall and downloads one ZIP", sim.elements.get("paywall").hidden === true && sim.downloads.length === 1);
+    const names = zipNames(blobBytes(sim.downloads[0].blob));
+    check("free ZIP holds exactly the first 5 images", names && names.length === 5 && names[0].startsWith("z1_") && names[4].startsWith("z5_"), JSON.stringify(names));
+    check("free ZIP file name says first-5", /first-5\.zip$/.test(sim.downloads[0].name), sim.downloads[0].name);
+    check("free click is tracked with counts only", sim.events.some((e) => e.name === "paywall_free5_click" && e.params.file_count === 7 && e.params.free_limit === 5 && !("name" in e.params)));
+    check("notice says the other 2 need a pass", /first 5 of 7/.test(sim.elements.get("zipNotice").textContent) && /other 2/.test(sim.elements.get("zipNotice").textContent));
+    check("free option does not unlock the full batch", sim.sandbox.__setdpi.isUnlocked() === false);
+    sim.elements.get("dlZip").dispatch("click");
+    check("full ZIP still hits the wall afterwards", sim.elements.get("paywall").hidden === false);
+  }
+  {
+    /* a handoff URL with no readable record must say so instead of leaving an empty page */
+    const sim = runBulk({ search: "?from=home" });
+    await tick(20);
+    const note = sim.elements.get("handoffNote");
+    check("from=home without IndexedDB shows a drop-again note", note.hidden === false && /Drop them here again/.test(note.textContent));
+    check("handoff failure is tracked without payload", sim.events.some((e) => e.name === "bulk_handoff_failed"));
+    const plain = runBulk();
+    check("plain visit shows no handoff note", !/Drop them here again/.test(plain.elements.get("handoffNote").textContent || "") && !plain.events.some((e) => /^bulk_handoff/.test(e.name)));
+  }
+  {
+    const home = read("index.html");
+    check("home has the ZIP offer button, hidden by default", /id="zipOffer"[^>]*hidden/.test(home));
+    check("offer appears from 6 images", /ZIP_OFFER_MIN\s*=\s*6/.test(home) && /files\.length >= ZIP_OFFER_MIN/.test(home));
+    check("offer text promises first 5 free", /one ZIP \\u2014 first 5 free/.test(home));
+    check("offer events carry counts only", /home_zip_offer_shown', \{n_files: files\.length, n_bucket/.test(home) && /home_zip_offer_click', \{n_files: files\.length, n_bucket/.test(home));
+    check("handoff goes to the bulk page with from=home", /location\.href = '\/bulk-dpi-changer\/\?from=home'/.test(home));
+    check("home Download all and per-file Download are untouched", /\$\('dlAll'\)\.addEventListener\('click'/.test(home) && /class="btn primary" data-i=/.test(home));
+    check("privacy page lists the new home offer event", /one-ZIP option on the home page/.test(read("privacy/index.html")));
+    for (const f of ["paywall-config.js", "license-verify.js", "bulk-delivery.js"]) {
+      check(`${f} byte-identical to main`, execFileSync("git", ["-C", REPO_ROOT, "diff", "--name-only", "5a8a3c1", "--", f], { encoding: "utf8" }).trim() === "");
+    }
+  }
 } catch (err) {
   failed += 1;
   console.error(err);

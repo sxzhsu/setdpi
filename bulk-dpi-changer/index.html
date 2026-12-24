@@ -150,6 +150,8 @@ img,svg{max-width:100%}
 .pw-free{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:rgba(61,122,74,.08);color:var(--ink,#1c1814);font-size:13px;line-height:1.45;border:1px solid rgba(61,122,74,.22)}
 .pw-actions{display:flex;flex-direction:column;gap:8px;margin:14px 0 10px}
 .pw-actions .btn{width:100%;justify-content:center;text-align:center}
+.pw-sub{display:block;font-size:12px;font-weight:500;opacity:.8;margin-top:2px}
+.handoff-note{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);font-size:13px;line-height:1.45}
 .pw-note{font-size:12px;color:var(--muted,#6b645a);margin:0}
 .pw-close{margin-top:12px}
 .pw-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:14px 0 0}
@@ -259,6 +261,7 @@ img,svg{max-width:100%}
       <button class="chip" type="button" data-dpi="1200" aria-pressed="false">1200</button>
       <input id="customDpi" type="number" min="1" max="10000" placeholder="Custom" aria-label="Custom DPI value">
     </div>
+    <p class="handoff-note" id="handoffNote" role="status" hidden></p>
     <div id="drop" tabindex="0" role="button" aria-label="Add images: drop up to 200 JPG or PNG files, or press Enter to choose">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke-linecap="round"/></svg>
       <div class="big">Drop up to 200 JPG or PNG files (or click to choose)</div>
@@ -299,12 +302,12 @@ img,svg{max-width:100%}
 
     <div class="pw-backdrop" id="paywall" hidden role="dialog" aria-modal="true" aria-labelledby="pwTitle">
       <div class="pw-card">
-        <h2 id="pwTitle">Unlock bulk download</h2>
-        <p>You&rsquo;ve processed more than <strong>5</strong> images. Download the whole batch as a zip with a Day Pass or Lifetime.</p>
-        <div class="pw-free"><strong>Single-file DPI tools stay free forever</strong> — no signup, no watermark. This wall is only for bulk zip download on this page.</div>
+        <h2 id="pwTitle">Download your batch as one ZIP</h2>
+        <p id="pwLead">Your images are ready. Get them as one ZIP instead of one download per image.</p>
         <div class="pw-actions">
-          <button type="button" class="btn primary" id="pwDayPass">Day Pass — $3.99</button>
-          <button type="button" class="btn" id="pwLifetime">Lifetime — $39.99</button>
+          <button type="button" class="btn primary" id="pwDayPass">Day Pass — $3.99<span class="pw-sub">24 hours, unlimited batches</span></button>
+          <button type="button" class="btn" id="pwLifetime">Lifetime — $39.99<span class="pw-sub">Pay once, every batch from now on</span></button>
+          <button type="button" class="btn ghost" id="pwFree5">Download the first 5 as a free ZIP</button>
         </div>
         <p class="pw-note">One-time checkout via Stripe, opened in a new tab so your files stay here. No monthly subscription.</p>
         <p class="pw-note pw-checkout-note" id="pwCheckoutNote" role="status" hidden></p>
@@ -495,8 +498,28 @@ function openPaywall(){
   if ($('pwClose')) $('pwClose').textContent = 'Not now';
   if ($('pwCheckoutNote')) { $('pwCheckoutNote').hidden = true; $('pwCheckoutNote').textContent = ''; }
   paywallWaiting = false;
+  setPaywallLead();
   pw.hidden = false;
   track('paywall_shown', { free_limit: FREE_LIMIT, file_count: files.length });
+}
+
+function formatMB(bytes){
+  var mb = bytes / 1048576;
+  return (mb >= 0.1 ? mb.toFixed(1) : mb.toFixed(2)) + ' MB';
+}
+
+/* The wall talks about this batch: how many images, at what DPI, how big the ZIP is. */
+function setPaywallLead(){
+  var lead = $('pwLead');
+  if (!lead || !files.length) return;
+  var n = files.length;
+  lead.textContent = '';
+  var b1 = document.createElement('strong'); b1.textContent = n + ' images';
+  var b2 = document.createElement('strong'); b2.textContent = targetDpi + ' DPI';
+  lead.appendChild(b1);
+  lead.appendChild(document.createTextNode(' are now '));
+  lead.appendChild(b2);
+  lead.appendChild(document.createTextNode(' (' + formatMB(zipTotalBytes()) + ' in total). Download them as one ZIP instead of ' + n + ' separate downloads.'));
 }
 
 function closePaywall(){
@@ -687,13 +710,14 @@ function showZipNotice(text){
 
 var OVER_LIMIT_MSG = 'This batch is over 800 MiB. Split it into smaller batches instead of building one zip — the archive is assembled in RAM and a huge one can crash the tab. Nothing was charged.';
 
-function doZipDownload(){
+function doZipDownload(limit){
   if (!files.length) return;
+  var list = (limit > 0 && limit < files.length) ? files.slice(0, limit) : files;
   if (pendingReads > 0) { showZipNotice('Still reading ' + pendingReads + ' file' + (pendingReads > 1 ? 's' : '') + '. Wait a moment, then download again.'); return; }
   var entries = [], total = 0, i, out;
-  var names = DL.uniqueNames(files.map(function(f){ return outName(f.name, targetDpi); }));
-  for (i = 0; i < files.length; i++) {
-    out = ensureOut(files[i]);
+  var names = DL.uniqueNames(list.map(function(f){ return outName(f.name, targetDpi); }));
+  for (i = 0; i < list.length; i++) {
+    out = ensureOut(list[i]);
     total += out.length;
     entries.push({ name: names[i], data: out });
   }
@@ -702,7 +726,7 @@ function doZipDownload(){
   var zip = zipStore(entries);
   var a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([zip], { type: 'application/zip' }));
-  a.download = 'setdpi-' + targetDpi + 'dpi-batch.zip';
+  a.download = 'setdpi-' + targetDpi + 'dpi-' + (list === files ? 'batch' : 'first-' + list.length) + '.zip';
   document.body.appendChild(a); a.click();
   setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
@@ -1213,6 +1237,12 @@ if($('pwClose')) $('pwClose').addEventListener('click', function(){
   if (isUnlocked() && files.length) doZipDownload();
 });
 if($('paywall')) $('paywall').addEventListener('click', function(e){ if(e.target === $('paywall')) closePaywall(); });
+if($('pwFree5')) $('pwFree5').addEventListener('click', function(){
+  track('paywall_free5_click', { file_count: files.length, free_limit: FREE_LIMIT });
+  closePaywall();
+  doZipDownload(FREE_LIMIT);
+  if (files.length > FREE_LIMIT) showZipNotice('Downloaded the first ' + FREE_LIMIT + ' of ' + files.length + ' images. The other ' + (files.length - FREE_LIMIT) + ' need a Day Pass or Lifetime.');
+});
 if($('pwDayPass')) $('pwDayPass').addEventListener('click', function(){ checkout('day'); });
 if($('pwLifetime')) $('pwLifetime').addEventListener('click', function(){ checkout('lifetime'); });
 bindRestoreWidget({
@@ -1247,6 +1277,7 @@ if (typeof window.addEventListener === 'function') {
 }
 handlePaidQuery();
 updateUnlockStatus();
+loadHomeHandoff();
 track('bulk_enter', { path: '/bulk-dpi-changer/' });
 $('clearBtn').addEventListener('click', function(){
   files.forEach(function(f){ URL.revokeObjectURL(f.url); });
@@ -1269,6 +1300,79 @@ $('sampleBtn').addEventListener('click', function(e){
     addFiles([new File([b], 'sample-photo.jpg', {type: 'image/jpeg'})]);
   }, 'image/jpeg', 0.92);
 });
+
+/* ---- Home page → bulk handoff ("Get all N as one ZIP"). Images travel through
+   IndexedDB on this device only; the record is deleted as soon as it is read.
+   Nothing is uploaded and no file name or byte reaches analytics. ---- */
+function setHandoffNote(text){
+  var el = $('handoffNote');
+  if (!el) return;
+  el.hidden = !text;
+  el.textContent = text || '';
+}
+
+function applyHandoffDpi(dpi){
+  if (!(dpi >= 1 && dpi <= 10000) || Math.floor(dpi) !== dpi) return;
+  targetDpi = dpi;
+  var chips = document.querySelectorAll('.chip'), hit = false;
+  Array.prototype.forEach.call(chips, function(c){
+    var on = parseInt(c.dataset.dpi, 10) === dpi;
+    if (on) hit = true;
+    c.classList.toggle('on', on);
+    c.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  if ($('customDpi')) $('customDpi').value = hit ? '' : String(dpi);
+}
+
+function readHomeHandoff(done){
+  var finished = false;
+  function end(rec){ if (finished) return; finished = true; done(rec); }
+  try {
+    if (!/[?&]from=home(&|$)/.test(window.location.search) || !window.indexedDB) { end(null); return; }
+    var req = indexedDB.open('setdpi_handoff', 1);
+    req.onupgradeneeded = function(){ try { req.result.createObjectStore('h'); } catch (e) {} };
+    req.onerror = function(){ end(null); };
+    req.onblocked = function(){ end(null); };
+    req.onsuccess = function(){
+      var db = req.result, rec = null;
+      try {
+        var tx = db.transaction('h', 'readwrite'), st = tx.objectStore('h'), g = st.get('batch');
+        g.onsuccess = function(){ rec = g.result || null; st.delete('batch'); };
+        tx.oncomplete = function(){ db.close(); end(rec); };
+        tx.onerror = tx.onabort = function(){ db.close(); end(null); };
+      } catch (e) { try { db.close(); } catch (e2) {} end(null); }
+    };
+  } catch (e) { end(null); }
+}
+
+function loadHomeHandoff(){
+  if (!/[?&]from=home(&|$)/.test(window.location.search)) return;
+  readHomeHandoff(function(rec){
+    var list = [];
+    try {
+      if (rec && rec.v === 1 && Date.now() - rec.ts < 15 * 60 * 1000 && Array.isArray(rec.files)) {
+        rec.files.slice(0, 50).forEach(function(f){
+          if (f && typeof f.name === 'string' && f.buf && (f.type === 'image/jpeg' || f.type === 'image/png')) {
+            list.push(new File([f.buf], f.name, { type: f.type }));
+          }
+        });
+      }
+    } catch (e) { list = []; }
+    try {
+      var q = new URLSearchParams(window.location.search); q.delete('from');
+      if (window.history && window.history.replaceState) window.history.replaceState({}, '', window.location.pathname + (q.toString() ? '?' + q.toString() : '') + window.location.hash);
+    } catch (e) {}
+    if (!list.length) {
+      setHandoffNote('We could not carry your images over from the home page, so they were not loaded. Drop them here again. Nothing was uploaded.');
+      track('bulk_handoff_failed', {});
+      return;
+    }
+    applyHandoffDpi(rec.dpi);
+    setHandoffNote('');
+    track('bulk_handoff_loaded', { n_files: list.length });
+    addFiles(list);
+  });
+}
 /* test hook: byte-level API surface for automated verification */
 window.__setdpi = {readJpegDpi:readJpegDpi, writeJpegDpi:writeJpegDpi, readPngDpi:readPngDpi, writePngDpi:writePngDpi, isJpeg:isJpeg, isPng:isPng, zipStore:zipStore, outName:outName, crc32:crc32, isUnlocked:isUnlocked, readUnlock:readUnlock, writeUnlock:writeUnlock, onUnlockSignal:onUnlockSignal, pendingCount:function(){ return pendingReads; }, openPaywall:openPaywall, verifyAndApplyRestore:verifyAndApplyRestore, isRestoreConfigured:isRestoreConfigured, FREE_LIMIT:FREE_LIMIT};
 })();
