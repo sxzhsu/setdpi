@@ -24,7 +24,7 @@
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I save web images at 72 DPI?","acceptedAnswer":{"@type":"Answer","text":"No. Browsers ignore the density tag. Saving at 72 only writes 72 into JFIF, EXIF, or PNG pHYs. The picture on the page is sized by pixel width and CSS. Export at whatever tag your editor defaults to, or leave it alone. Use 72 only if a specific tool asked for that integer."}},{"@type":"Question","name":"Does 300 DPI make an image load slower?","acceptedAnswer":{"@type":"Answer","text":"No. File size is pixels, compression, and format — not the DPI tag. A 2000×1500 JPEG tagged 72 and the same JPEG tagged 300 are the same number of bytes. Changing DPI does not recompress the picture. If a page feels slow, look at dimensions, quality, and format, not the density field."}},{"@type":"Question","name":"My theme says image DPI is too low. What should I do?","acceptedAnswer":{"@type":"Answer","text":"Some WordPress, Shopify, and theme validators read EXIF or JFIF and warn when the number is 72 or missing. The warning is about the tag, not about how sharp the photo looks in the browser. Rewrite the tag to 300 with the Image DPI Changer on the homepage. Pixels stay the same; the validator usually goes quiet."}},{"@type":"Question","name":"What DPI should I use for a website logo?","acceptedAnswer":{"@type":"Answer","text":"None that matters. A logo on a website is sized in CSS pixels (or as SVG). A 400-pixel-wide PNG tagged 72 looks identical to one tagged 300. Prefer SVG for a vector mark. For a raster logo, export at 2× the CSS width so it stays sharp on retina screens, and ignore the DPI field."}},{"@type":"Question","name":"Does Google care about image DPI?","acceptedAnswer":{"@type":"Answer","text":"No. Search indexes pixels, file size, format, alt text, and page context. The density tag is not a ranking signal. Google does not prefer 72 or 300. Serve the right pixel dimensions, compress well, use a modern format when you can, and write honest alt text."}},{"@type":"Question","name":"How do I check a file's DPI?","acceptedAnswer":{"@type":"Answer","text":"Open the DPI Checker. It reads JPEG JFIF or EXIF XResolution and PNG pHYs in your browser, shows pixel size, and reports when the tag is missing instead of inventing 72. Nothing is uploaded and the file is not changed."}}]}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"SetDPI — Image DPI for Websites — Why 72 vs 300 Is Ignored","url":"https://setdpi.com/image-dpi-for-website/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Image DPI for website use: browsers ignore the DPI tag. Pixel dimensions, compression and 2× assets matter. What to check, skip, and when a CMS complains.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"SetDPI","url":"https://setdpi.com/"},"publisher":{"@type":"Organization","name":"SetDPI","url":"https://setdpi.com/"}}
+{"@context":"https://schema.org","@type":"Article","headline":"Image DPI for Websites","url":"https://setdpi.com/image-dpi-for-website/","description":"Image DPI for website use: browsers ignore the DPI tag. Pixel dimensions, compression and 2× assets matter. What to check, skip, and when a CMS complains.","datePublished":"2026-08-19","dateModified":"2026-08-19","author":{"@type":"Organization","name":"SetDPI","url":"https://setdpi.com/"},"publisher":{"@type":"Organization","name":"SetDPI","url":"https://setdpi.com/"}}
 </script>
 <style>
 :root{color-scheme:only light;--bg:#f7f4ee;--card:#fffdf9;--ink:#1b1f28;--muted:#6e6759;--line:#e6e0d0;--accent:#a03d28;--accent-ink:#ffffff;--accent-soft:#f5e9e3;--ok:#2e7d4f;--warn:#b45309;--radius:12px;--shadow:0 1px 0 rgba(27,31,40,.04),0 12px 32px rgba(27,31,40,.05)}
@@ -132,7 +132,7 @@ img,svg{max-width:100%}
 </style>
 <link rel="stylesheet" href="/press.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D7MHQW8G6N"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-D7MHQW8G6N');</script>
+<script>if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]selftest=1(&|$)/.test(location.search))window['ga-disable-G-D7MHQW8G6N']=true;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-D7MHQW8G6N');</script>
 <script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","xne51u96hs");</script>
 </head>
 <body>
@@ -157,6 +157,8 @@ img,svg{max-width:100%}
           <a href="/dpi-calculator/">DPI Calculator</a>
           <a href="/increase-image-dpi/">Increase DPI</a>
           <a href="/bulk-dpi-changer/">Bulk DPI Changer</a>
+          <a href="/etsy-300-dpi/">Etsy 300 DPI</a>
+          <a href="/dtf-print-300-dpi/">DTF Print 300 DPI</a>
           <a href="/png-dpi-changer/">PNG DPI Changer</a>
           <a href="/jpeg-dpi-changer/">JPEG DPI Changer</a>
           <a href="/tiff-dpi-changer/">TIFF DPI Changer</a>
@@ -228,7 +230,7 @@ img,svg{max-width:100%}
   <section class="block" id="cms">
     <h2>When a website or CMS DOES ask about DPI</h2>
     <p>Some WordPress plugins, Shopify themes, and “image SEO” validators open EXIF or JFIF and warn when density is 72, 96, or missing. They are reusing print rules on a screen job. The photo on the front-end does not get sharper when you satisfy them. The warning goes away when the integer matches what they expected — usually 300. That is a metadata checkbox, not a sharpness setting.</p>
-    <p>Upload portals built for print (journals, some DAM systems, media kits) check the tag before pixel count. A 4000-pixel press photo tagged 72 can fail; tagged 300 it passes. The pixels did not change. The form did.</p>
+    <p>Upload portals built for print (journals, some DAM systems, media kits) check the tag before pixel count. A 4000-pixel press photo tagged 72 can fail; tagged 300 it passes. The pixels did not change. The form did. The same check applies to <a href="/passport-photo-dpi/">passport photo uploads</a>, where pixel size matters more than the tag.</p>
     <p>Print-on-demand shops that sell the same image you show on the site are a third case. The product page displays pixels. The printer wants 300 DPI and enough pixels for the SKU (a 12×16 in print needs 3600×4800 at 300). Set 300 with the <a href="/">Image DPI Changer</a> on the homepage when the file has to serve both. Changing the tag does not hurt the website copy and does not make the product page heavier.</p>
     <p>If the pixels already cover the layout, rewrite the tag and move on. If a 200-pixel thumbnail is “low DPI,” the real problem is the pixel count. A 300 label will not invent a hero image.</p>
   </section>

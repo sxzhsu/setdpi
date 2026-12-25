@@ -141,7 +141,7 @@ img,svg{max-width:100%}
 </style>
 <link rel="stylesheet" href="/press.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D7MHQW8G6N"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-D7MHQW8G6N');</script>
+<script>if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]selftest=1(&|$)/.test(location.search))window['ga-disable-G-D7MHQW8G6N']=true;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-D7MHQW8G6N');</script>
 <script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","xne51u96hs");</script>
 </head>
 <body>
@@ -166,6 +166,8 @@ img,svg{max-width:100%}
           <a href="/dpi-calculator/">DPI Calculator</a>
           <a href="/increase-image-dpi/">Increase DPI</a>
           <a href="/bulk-dpi-changer/">Bulk DPI Changer</a>
+          <a href="/etsy-300-dpi/">Etsy 300 DPI</a>
+          <a href="/dtf-print-300-dpi/">DTF Print 300 DPI</a>
           <a href="/png-dpi-changer/">PNG DPI Changer</a>
           <a href="/jpeg-dpi-changer/">JPEG DPI Changer</a>
           <a href="/tiff-dpi-changer/">TIFF DPI Changer</a>
@@ -238,6 +240,7 @@ img,svg{max-width:100%}
         <button class="btn primary" id="dlAll" type="button">Download all</button>
       </div>
     </div>
+    <p class="hint" id="bulkHint" hidden>Working with a big set? Set one DPI for all of them and download a single ZIP on the <a href="/bulk-dpi-changer/">bulk DPI changer</a>.</p>
     <div id="printful-slot"></div>
   </div>
 
@@ -286,7 +289,7 @@ img,svg{max-width:100%}
     <p><strong>Print shops and photo labs.</strong> Check the pixel count against the final size and whether the lab requires a specific density tag. A 3000 × 2400 px image covers 10 × 8 in at 300 DPI.</p>
     <p><strong>Magazine and journal submission.</strong> Author guidelines say “figures at 300 DPI, 600 for line art” because the typesetter, months later, has only the metadata to know how large a figure can sit. Portals increasingly enforce the number automatically. Convert the figure to 300 DPI here, keep the pixels, and re-upload. For charts with thin rules, 600 is the safer tag — use the 600 preset, or the <a href="/increase-image-dpi/">increase</a> page if you want the honesty lecture first.</p>
     <p><strong>ID and passport photos.</strong> A US 2 × 2 in passport image at 300 DPI is 600 × 600 px. Many government uploaders check the tag as well as the pixel box. A phone crop that is already 600 px square but tagged 72 will fail a strict checker; rewriting 300 is the correct fix. This tool will not crop or change colour space. If the portal also wants a specific millimetre size or a plain background, do that first, then convert.</p>
-    <p><strong>Etsy printables, KDP interiors, print-on-demand.</strong> Check each intended print size against the crop, bleed, and pixel requirements of the product. A 300 DPI tag can set the intended size when software reads it. Print scaling and borderless settings also affect the final size.</p>
+    <p><strong>Etsy printables, KDP interiors, print-on-demand.</strong> Check each intended print size against the crop, bleed, and pixel requirements of the product. A 300 DPI tag can set the intended size when software reads it. Print scaling and borderless settings also affect the final size. The listing-specific checks are on the <a href="/etsy-300-dpi/">Etsy 300 DPI</a> page, and gang-sheet files for transfers are covered under <a href="/dtf-print-300-dpi/">DTF print 300 DPI</a>.</p>
     <p><strong>AI-generated images (ChatGPT, Midjourney, DALL-E, Stable Diffusion, Gemini).</strong> An AI export may contain a 72 DPI tag, another density value, or no density metadata. Inspect its actual label and pixel dimensions before changing it. If the print specification calls for 300 DPI and the pixels already cover the intended paper size, this tool can set the tag while preserving the original image data. Check the recipient's crop, colour and file requirements separately; a 300 DPI label alone does not guarantee acceptance by KDP, Etsy, or a print shop.</p>
     <p>If you are not sure what the file currently claims, check it on the <a href="/dpi-checker/">DPI Checker</a> first. If you need the vocabulary for a client who said PPI, read <a href="/dpi-vs-ppi/">DPI vs PPI</a>. The lossless changer itself also lives on the <a href="/">homepage</a>.</p>
     <p>For a 5 × 7 inch photograph at 300 DPI, start with a 1500 × 2100 pixel image after cropping. A 1800 × 2400 pixel source has a different shape: cropping it to 5:7 while retaining the full height gives about 1714 × 2400 pixels, enough for that print size. The density tag cannot choose which edge to crop, so settle the composition before using this preset.</p>
@@ -673,6 +676,7 @@ function renderAll(){
   });
   $('toolbar').hidden = files.length === 0;
   $('count').textContent = files.length ? (files.length + ' file' + (files.length>1?'s':'') + ' · processed locally') : '';
+  var bh = $('bulkHint'); if (bh) bh.hidden = files.length < 6;
   if (typeof setdpiMountPrintful === 'function') setdpiMountPrintful($('printful-slot'), files.length > 0);
 }
 $('dlAll').addEventListener('click', function(){

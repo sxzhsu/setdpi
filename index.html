@@ -165,7 +165,7 @@ pre{overflow-x:auto}
 </style>
 <link rel="stylesheet" href="/press.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D7MHQW8G6N"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-D7MHQW8G6N');</script>
+<script>if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]selftest=1(&|$)/.test(location.search))window['ga-disable-G-D7MHQW8G6N']=true;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-D7MHQW8G6N');</script>
 <script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","xne51u96hs");</script>
 </head>
 <body>
@@ -190,6 +190,8 @@ pre{overflow-x:auto}
           <a href="/dpi-calculator/">DPI Calculator</a>
           <a href="/increase-image-dpi/">Increase DPI</a>
           <a href="/bulk-dpi-changer/">Bulk DPI Changer</a>
+          <a href="/etsy-300-dpi/">Etsy 300 DPI</a>
+          <a href="/dtf-print-300-dpi/">DTF Print 300 DPI</a>
           <a href="/png-dpi-changer/">PNG DPI Changer</a>
           <a href="/jpeg-dpi-changer/">JPEG DPI Changer</a>
           <a href="/tiff-dpi-changer/">TIFF DPI Changer</a>
@@ -271,6 +273,7 @@ pre{overflow-x:auto}
         <button class="btn primary" id="dlAll">Download all</button>
       </div>
     </div>
+    <p class="hint" id="bulkHint" hidden>Working with a big set? Set one DPI for all of them and download a single ZIP on the <a href="/bulk-dpi-changer/">bulk DPI changer</a>.</p>
     <div id="printful-slot"></div>
   </div>
 
@@ -340,7 +343,7 @@ pre{overflow-x:auto}
 
   <section class="block" id="who">
     <h2>Who needs a 300 DPI image?</h2>
-    <p>Photo labs, journals, and print-on-demand services may specify a density of 300 DPI. Compare the pixel dimensions of your cropped image with the finished size before changing the metadata. If only the tag needs adjusting, SetDPI can rewrite it in your browser without re-encoding the image.</p>
+    <p>Photo labs, journals, and print-on-demand services may specify a density of 300 DPI. Compare the pixel dimensions of your cropped image with the finished size before changing the metadata. If only the tag needs adjusting, SetDPI can rewrite it in your browser without re-encoding the image. Sellers preparing listings can start from the <a href="/etsy-300-dpi/">Etsy 300 DPI guide</a>, and print-on-demand shirt files have their own notes on the <a href="/dtf-print-300-dpi/">DTF print 300 DPI</a> page.</p>
     <p><strong>AI-generated images</strong> can have a 72 DPI tag, a different value, or no tag. A 1024 &times; 1024 px export covers about 3.4 &times; 3.4 inches at 300 DPI. For a 4 &times; 6 inch print at that density, you need 1200 &times; 1800 px after cropping. Check the file you have and change the tag if the recipient requires a specific value.</p>
   </section>
 
@@ -407,7 +410,7 @@ pre{overflow-x:auto}
     <p><strong>Your images never leave your device.</strong> SetDPI rewrites the DPI metadata entirely in your browser — there is no upload, no server-side processing, and no copy of your file anywhere but your own computer. There are no accounts and no forms, so the site itself never asks you for anything about yourself &mdash; the analytics below are a separate matter.</p>
     <p>The site does use two third-party analytics services to see aggregate traffic:</p>
     <ul>
-      <li><strong>Google Analytics 4</strong> — page views and events. GA4 uses your IP address to derive a coarse location (country, region, city); Google states it does not log or store individual IP addresses for visitors from the EU, Switzerland and the UK. This site sends GA4 exactly one event of its own, and only when a file is rejected: it reports the file's <em>extension</em> and nothing else &mdash; not the name, not the size, not a single byte of the image. It exists to answer one question with real numbers rather than guesswork: which formats do people actually arrive with that this tool cannot yet read.</li>
+      <li><strong>Google Analytics 4</strong> — page views and events. GA4 uses your IP address to derive a coarse location (country, region, city); Google states it does not log or store individual IP addresses for visitors from the EU, Switzerland and the UK. This site sends GA4 a short list of events of its own: when a file is rejected it reports the file's <em>extension</em>, when files are added or downloaded together it reports how many, and the bulk page also reports the steps of its optional unlock. Never the file name, the size, or a single byte of the image.</li>
       <li><strong>Microsoft Clarity</strong> &mdash; session replays and heatmaps, used to spot usability problems. Clarity reconstructs a visit rather than just counting it: pointer movement, clicks, scrolling, and the content shown on the page while you used it. The file name shown beside each preview is marked so that Clarity records the space it occupies but not the text in it &mdash; people bring passport and ID scans here, and a file name on its own can carry a real one. The image data is never sent either; a replay shows the page, not your picture.</li>
     </ul>
     <p>Both set cookies, and neither is tied to a name or account because we don't have those. You can block them with a browser ad-blocker or by disabling cookies, with no effect on the DPI tool working. The site shows no ads and loads no advertising script.</p>
@@ -426,7 +429,7 @@ pre{overflow-x:auto}
       <li><strong>Right to know</strong> what is collected and who receives it. Analytics recipients listed above: page views and events to Google Analytics, and session replays and heatmaps to Microsoft Clarity. On this page only, SaaSHub's CDN additionally sees your IP address and browser string when it serves the badge image. This site itself stores nothing.</li>
       <li><strong>Right to delete</strong> and <strong>right to correct</strong>. As above, the copies live with Google and Microsoft, so those requests have to go to them to reach anything.</li>
       <li><strong>Right to opt out of the sale or sharing of personal information</strong>. See the note directly below.</li>
-      <li><strong>Right to non-discrimination</strong> for exercising any of these. Every tool and page here is free, with no account and no paid tier, so there is nothing that could be withheld from you. Blocking the analytics does not change what you can use.</li>
+      <li><strong>Right to non-discrimination</strong> for exercising any of these. The single-file tools and guides are free with no account, and blocking the analytics does not change what you can use. The optional bulk ZIP unlock is described on the bulk page and in the terms.</li>
     </ul>
     <p><strong>On &ldquo;sale&rdquo; and &ldquo;sharing&rdquo;:</strong> nothing is sold for money. The site shows no ads and loads no advertising script. Google Analytics and Microsoft Clarity each receive an identifier when your browser loads their script, and what they may then do with it is governed by their own terms rather than by anything configured here. If you would rather they did not receive it at all, block it &mdash; that is a real opt-out, and it takes effect the moment you set it.</p>
 
@@ -830,6 +833,7 @@ function renderAll(){
   });
   $('toolbar').hidden = files.length === 0;
   $('count').textContent = files.length ? (files.length + ' file' + (files.length>1?'s':'') + ' · processed locally') : '';
+  var bh = $('bulkHint'); if (bh) bh.hidden = files.length < 6;
   if (typeof setdpiMountPrintful === 'function') setdpiMountPrintful($('printful-slot'), files.length > 0);
 }
 $('dlAll').addEventListener('click', function(){
